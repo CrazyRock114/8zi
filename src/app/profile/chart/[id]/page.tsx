@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { isSupabaseConfigured, getSupabaseClient, mockCharts } from '@/lib/supabase';
-import { BaziChart } from '@/lib/bazi';
+import { BaziChart, SHENSHA } from '@/lib/bazi';
 
 interface UserChart {
   id: number;
@@ -20,12 +20,42 @@ interface UserChart {
 }
 
 const fiveElements = ['木', '火', '土', '金', '水'];
+
+// 五行emoji配置
 const elementEmoji: Record<string, string> = {
   '木': '🌲',
   '火': '🔥',
   '土': '🏔️',
-  '金': '⚪',
+  '金': '🥇',
   '水': '🌊',
+};
+
+// 五行颜色配置
+const elementColors: Record<string, string> = {
+  '木': '#22c55e',
+  '火': '#ef4444',
+  '土': '#a16207',
+  '金': '#eab308',
+  '水': '#3b82f6',
+};
+
+// 神煞含义配置
+const shenshaDescriptions: Record<string, string> = {
+  '桃花': '主感情、魅力、桃花运。命带桃花者多情感丰富，人缘较好。',
+  '驿马': '主变动、迁移、奔波。命带驿马者一生走动较多，适宜外出发展。',
+  '文昌': '主学业、智慧、文采。命带文昌者头脑聪慧，学业运势佳。',
+  '天乙贵人': '主贵人相助、逢凶化吉。命带天乙贵人者常有贵人扶持。',
+  '将星': '主领导能力、权力。命带将星者具有组织管理才能。',
+  '华盖': '主才艺、孤独、宗教缘。命带华盖者多才多艺，喜好玄学文化。',
+  '羊刃': '主刚强、冲动、意外。命带羊刃者性格刚烈，需注意意外伤害。',
+  '空亡': '主空缺、不实、变化。命带空亡者做事易有波折，需踏实努力。',
+  '太极贵人': '主聪明好学、有悟性。命带太极贵人者对神秘事物有天赋。',
+  '学堂': '主学业成就、学历。命带学堂者学业运势强，易有学术成就。',
+  '金舆': '主车马、财运。命带金舆者财运较好，适宜经商或投资。',
+  '红鸾': '主婚姻、喜庆。命带红鸾者婚姻缘分较重，易有婚恋之喜。',
+  '天喜': '主吉庆、喜悦。命带天喜者常有好事发生，心情愉悦。',
+  '孤辰': '主孤独、六亲缘薄。命带孤辰者需注意人际关系的维护。',
+  '寡宿': '主孤独、婚姻晚。命带寡宿者感情运势需多加关注。',
 };
 
 export default function ChartDetailPage() {
@@ -33,6 +63,7 @@ export default function ChartDetailPage() {
   const [chart, setChart] = useState<UserChart | null>(null);
   const [loading, setLoading] = useState(true);
   const [baziData, setBaziData] = useState<BaziChart | null>(null);
+  const [selectedShensha, setSelectedShensha] = useState<string | null>(null);
 
   const chartId = params?.id ? parseInt(params.id as string) : null;
 
@@ -89,6 +120,137 @@ export default function ChartDetailPage() {
     } catch (err) {
       console.error('Error calculating bazi:', err);
     }
+  };
+
+  // 渲染雷达图
+  const renderRadarChart = () => {
+    if (!baziData?.fiveElements) return null;
+
+    const size = 180;
+    const center = size / 2;
+    const maxRadius = 70;
+    const labelRadius = 90;
+    const levels = 4;
+
+    // 计算每个点的位置（五角星布局：木1火2土3金4水5）
+    const getPoint = (index: number, value: number) => {
+      const angle = (index * 72 - 90) * Math.PI / 180;
+      const radius = (value / 8) * maxRadius;
+      return {
+        x: center + radius * Math.cos(angle),
+        y: center + radius * Math.sin(angle),
+      };
+    };
+
+    // 获取标签位置
+    const getLabelPoint = (index: number) => {
+      const angle = (index * 72 - 90) * Math.PI / 180;
+      return {
+        x: center + labelRadius * Math.cos(angle),
+        y: center + labelRadius * Math.sin(angle),
+      };
+    };
+
+    // 生成网格线
+    const gridLines = [];
+    for (let level = 1; level <= levels; level++) {
+      const points = [];
+      for (let i = 0; i < 5; i++) {
+        const point = getPoint(i, level * 2);
+        points.push(`${point.x},${point.y}`);
+      }
+      gridLines.push(
+        <polygon
+          key={`grid-${level}`}
+          points={points.join(' ')}
+          fill="none"
+          stroke="rgba(184, 134, 11, 0.1)"
+          strokeWidth="1"
+        />
+      );
+    }
+
+    // 生成轴线
+    const axisLines = [];
+    for (let i = 0; i < 5; i++) {
+      const point = getPoint(i, 8);
+      axisLines.push(
+        <line
+          key={`axis-${i}`}
+          x1={center}
+          y1={center}
+          x2={point.x}
+          y2={point.y}
+          stroke="rgba(184, 134, 11, 0.15)"
+          strokeWidth="1"
+        />
+      );
+    }
+
+    // 生成数据区域
+    const dataPoints = fiveElements.map((el, i) => {
+      const value = baziData.fiveElements[el] || 0;
+      return getPoint(i, value);
+    });
+    const dataPath = dataPoints.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ') + ' Z';
+
+    // 生成数据点
+    const dataPointElements = dataPoints.map((p, i) => (
+      <circle
+        key={`point-${i}`}
+        cx={p.x}
+        cy={p.y}
+        r="4"
+        fill={elementColors[fiveElements[i]]}
+        stroke="white"
+        strokeWidth="2"
+      />
+    ));
+
+    // 生成标签
+    const labels = fiveElements.map((el, i) => {
+      const point = getLabelPoint(i);
+      const value = baziData.fiveElements[el] || 0;
+      return (
+        <g key={`label-${i}`}>
+          <text
+            x={point.x}
+            y={point.y - 8}
+            textAnchor="middle"
+            className="text-xs"
+            fill={elementColors[el]}
+            fontWeight="600"
+          >
+            {value}
+          </text>
+          <text
+            x={point.x}
+            y={point.y + 8}
+            textAnchor="middle"
+            className="text-xs"
+            fill="#7a6f5d"
+          >
+            {elementEmoji[el]}{el}
+          </text>
+        </g>
+      );
+    });
+
+    return (
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="mx-auto">
+        {gridLines}
+        {axisLines}
+        <path
+          d={dataPath}
+          fill="rgba(184, 134, 11, 0.15)"
+          stroke="#b8860b"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {dataPointElements}
+        {labels}
+      </svg>
+    );
   };
 
   if (loading) {
@@ -160,32 +322,16 @@ export default function ChartDetailPage() {
         </div>
       </div>
 
-      {/* 五行分布 */}
+      {/* 五行分布 - 雷达图 */}
       {baziData?.fiveElements && (
         <div className="min-section">
           <h2 className="text-sm font-medium mb-3" style={{ color: '#3d3429' }}>五行分布</h2>
-          <div className="space-y-3">
-            {fiveElements.map((element) => {
-              const count = baziData.fiveElements[element] || 0;
-              const percentage = Math.min((count / 8) * 100, 100);
-              return (
-                <div key={element} className="flex items-center gap-3">
-                  <span className="text-base w-6">{elementEmoji[element]}</span>
-                  <span className="text-sm w-6" style={{ color: '#3d3429' }}>{element}</span>
-                  <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(184, 134, 11, 0.08)' }}>
-                    <div 
-                      className="h-full rounded-full transition-all"
-                      style={{ 
-                        width: `${percentage}%`,
-                        background: 'linear-gradient(90deg, #b8860b, #d4a84b)'
-                      }}
-                    />
-                  </div>
-                  <span className="text-sm w-4 text-right font-medium" style={{ color: '#3d3429' }}>{count}</span>
-                </div>
-              );
-            })}
+          <div className="flex items-center justify-center py-2">
+            {renderRadarChart()}
           </div>
+          <p className="text-xs text-center mt-2" style={{ color: '#a89f8a' }}>
+            五行分布雷达图 · 木火土金水
+          </p>
         </div>
       )}
 
@@ -193,20 +339,67 @@ export default function ChartDetailPage() {
       {baziData && (
         <div className="min-section">
           <h2 className="text-sm font-medium mb-3" style={{ color: '#3d3429' }}>命局分析</h2>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div className="p-3 rounded-xl text-center" style={{ background: 'rgba(155, 35, 53, 0.04)' }}>
               <div className="text-xs mb-1" style={{ color: '#7a6f5d' }}>日主强弱</div>
-              <div className="text-sm font-medium" style={{ color: '#9f1239' }}>{baziData.dayLordStrength}</div>
+              <div className="text-sm font-medium" style={{ color: '#9f1239' }}>{baziData.dayMasterStrength}</div>
             </div>
             <div className="p-3 rounded-xl text-center" style={{ background: 'rgba(184, 134, 11, 0.04)' }}>
-              <div className="text-xs mb-1" style={{ color: '#7a6f5d' }}>格局</div>
-              <div className="text-sm font-medium" style={{ color: '#b8860b' }}>{baziData.pattern}</div>
-            </div>
-            <div className="p-3 rounded-xl text-center" style={{ background: 'rgba(122, 111, 93, 0.04)' }}>
-              <div className="text-xs mb-1" style={{ color: '#7a6f5d' }}>用神</div>
-              <div className="text-sm font-medium" style={{ color: '#3d3429' }}>{baziData.usableGods?.join('、') || '待定'}</div>
+              <div className="text-xs mb-1" style={{ color: '#7a6f5d' }}>命宫</div>
+              <div className="text-sm font-medium" style={{ color: '#b8860b' }}>{baziData.mingGong}</div>
             </div>
           </div>
+          <p className="text-xs text-center mt-3" style={{ color: '#a89f8a' }}>
+            日主{baziData.dayStem}{baziData.dayBranch}，纳音{baziData.nayin}
+          </p>
+        </div>
+      )}
+
+      {/* 命带神煞 */}
+      {baziData?.shenshas && baziData.shenshas.length > 0 && (
+        <div className="min-section">
+          <h2 className="text-sm font-medium mb-3" style={{ color: '#3d3429' }}>命带神煞</h2>
+          <div className="flex flex-wrap gap-2">
+            {baziData.shenshas.map((shensha, index) => (
+              <button
+                key={index}
+                onClick={() => setSelectedShensha(selectedShensha === shensha ? null : shensha)}
+                className="px-3 py-2 rounded-full text-sm transition-all flex items-center gap-2"
+                style={{
+                  background: selectedShensha === shensha 
+                    ? 'rgba(155, 35, 53, 0.08)' 
+                    : 'rgba(184, 134, 11, 0.06)',
+                  border: selectedShensha === shensha 
+                    ? '1px solid rgba(155, 35, 53, 0.2)' 
+                    : '1px solid rgba(184, 134, 11, 0.08)',
+                  color: selectedShensha === shensha ? '#9f1239' : '#7a6f5d',
+                }}
+              >
+                <span>{shensha}</span>
+                <svg 
+                  className={`w-3 h-3 transition-transform ${selectedShensha === shensha ? 'rotate-180' : ''}`} 
+                  fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            ))}
+          </div>
+          
+          {/* 神煞含义提示 */}
+          {selectedShensha && shenshaDescriptions[selectedShensha] && (
+            <div className="mt-3 p-3 rounded-xl" style={{ background: 'rgba(155, 35, 53, 0.04)' }}>
+              <div className="flex items-start gap-2">
+                <span className="text-base">💡</span>
+                <div>
+                  <div className="text-sm font-medium mb-1" style={{ color: '#9f1239' }}>{selectedShensha}</div>
+                  <p className="text-xs leading-relaxed" style={{ color: '#3d3429' }}>
+                    {shenshaDescriptions[selectedShensha]}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

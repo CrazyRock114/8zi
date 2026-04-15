@@ -70,6 +70,36 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
     setInput('');
     setIsLoading(true);
 
+    // 开始流式输出，先显示间断性说明
+    const introPhrases = [
+      '观君命盘，',
+      '细细思量...',
+      '吾已心中有数，',
+      '请君静听...'
+    ];
+    
+    let introIndex = 0;
+    let introContent = '';
+    
+    // 先输出间断性介绍
+    setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+    
+    const introInterval = setInterval(() => {
+      if (introIndex < introPhrases.length) {
+        introContent += introPhrases[introIndex];
+        setMessages(prev => {
+          const updated = [...prev];
+          if (updated.length > 0) {
+            updated[updated.length - 1] = { role: 'assistant', content: introContent };
+          }
+          return updated;
+        });
+        introIndex++;
+      } else {
+        clearInterval(introInterval);
+      }
+    }, 400);
+
     try {
       const response = await fetch('/api/ai', {
         method: 'POST',
@@ -89,7 +119,9 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
         let fullContent = '';
         let buffer = '';
 
-        setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+        // 等待间断性说明完成后开始主内容
+        await new Promise(resolve => setTimeout(resolve, introPhrases.length * 400 + 200));
+        clearInterval(introInterval);
 
         while (true) {
           const { done, value } = await reader.read();
@@ -110,7 +142,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                   setMessages(prev => {
                     const updated = [...prev];
                     if (updated.length > 0) {
-                      updated[updated.length - 1] = { role: 'assistant', content: fullContent };
+                      updated[updated.length - 1] = { role: 'assistant', content: introContent + fullContent };
                     }
                     return updated;
                   });
@@ -125,7 +157,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
           setMessages(prev => {
             const updated = [...prev];
             if (updated.length > 0) {
-              updated[updated.length - 1] = { role: 'assistant', content: fullContent };
+              updated[updated.length - 1] = { role: 'assistant', content: introContent + fullContent };
             }
             return updated;
           });
@@ -135,7 +167,13 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
       }
     } catch (error) {
       const fallbackResponse = generateFallbackResponse(selectedMaster.name, chartData);
-      setMessages(prev => [...prev, { role: 'assistant', content: fallbackResponse }]);
+      setMessages(prev => {
+        const updated = [...prev];
+        if (updated.length > 0) {
+          updated[updated.length - 1] = { role: 'assistant', content: introContent + fallbackResponse };
+        }
+        return updated;
+      });
     } finally {
       setIsLoading(false);
     }

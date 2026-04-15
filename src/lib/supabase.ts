@@ -67,8 +67,9 @@ export const mockCharts = [
 export const mockConsults = [
   {
     id: 1,
-    master_name: '子平居士',
+    master_id: 'ziping',
     user_message: '我的事业运势如何？',
+    assistant_message: '观尔命盘，事业运势需待时机...',
     created_at: new Date().toISOString(),
   }
 ];

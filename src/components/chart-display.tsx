@@ -22,7 +22,27 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
   const [showFullAnalysis, setShowFullAnalysis] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(false);
+  const [selectedShensha, setSelectedShensha] = useState<string | null>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+
+  // 神煞含义配置
+  const shenshaDescriptions: Record<string, string> = {
+    '桃花': '主感情、魅力、桃花运。命带桃花者多情感丰富，人缘较好。',
+    '驿马': '主变动、迁移、奔波。命带驿马者一生走动较多，适宜外出发展。',
+    '文昌': '主学业、智慧、文采。命带文昌者头脑聪慧，学业运势佳。',
+    '天乙贵人': '主贵人相助、逢凶化吉。命带天乙贵人者常有贵人扶持。',
+    '将星': '主领导能力、权力。命带将星者具有组织管理才能。',
+    '华盖': '主才艺、孤独、宗教缘。命带华盖者多才多艺，喜好玄学文化。',
+    '羊刃': '主刚强、冲动、意外。命带羊刃者性格刚烈，需注意意外伤害。',
+    '空亡': '主空缺、不实、变化。命带空亡者做事易有波折，需踏实努力。',
+    '太极贵人': '主聪明好学、有悟性。命带太极贵人者对神秘事物有天赋。',
+    '学堂': '主学业成就、学历。命带学堂者学业运势强，易有学术成就。',
+    '金舆': '主车马、财运。命带金舆者财运较好，适宜经商或投资。',
+    '红鸾': '主婚姻、喜庆。命带红鸾者婚姻缘分较重，易有婚恋之喜。',
+    '天喜': '主吉庆、喜悦。命带天喜者常有好事发生，心情愉悦。',
+    '孤辰': '主孤独、六亲缘薄。命带孤辰者需注意人际关系的维护。',
+    '寡宿': '主孤独、婚姻晚。命带寡宿者感情运势需多加关注。',
+  };
 
   const elementColors: Record<string, string> = {
     '木': '#5d7a64',
@@ -33,11 +53,11 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
   };
 
   const elementEmojis: Record<string, string> = {
-    '木': '🪵',
+    '木': '🌲',
     '火': '🔥',
-    '土': '⛰️',
-    '金': '⚪',
-    '水': '💧'
+    '土': '🏔️',
+    '金': '🥇',
+    '水': '🌊'
   };
 
   const fiveElements = chart.fiveElements;
@@ -248,11 +268,41 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
             </div>
             <div className="flex flex-wrap gap-2">
               {chart.shenshas.map((shensha, i) => (
-                <span key={i} className="px-4 py-2 rounded-xl text-sm tag-blush">
-                  {shensha}
-                </span>
+                <button
+                  key={i}
+                  onClick={() => setSelectedShensha(selectedShensha === shensha ? null : shensha)}
+                  className="px-4 py-2 rounded-xl text-sm transition-all flex items-center gap-2"
+                  style={{
+                    background: selectedShensha === shensha ? 'rgba(196, 30, 58, 0.1)' : 'rgba(212, 168, 75, 0.1)',
+                    border: selectedShensha === shensha ? '1px solid rgba(196, 30, 58, 0.2)' : '1px solid rgba(212, 168, 75, 0.15)',
+                    color: selectedShensha === shensha ? '#c41e3a' : '#8b7355',
+                  }}
+                >
+                  <span>{shensha}</span>
+                  <svg 
+                    className={`w-3 h-3 transition-transform ${selectedShensha === shensha ? 'rotate-180' : ''}`} 
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
               ))}
             </div>
+            
+            {/* 神煞含义提示 */}
+            {selectedShensha && shenshaDescriptions[selectedShensha] && (
+              <div className="mt-3 p-3 rounded-xl" style={{ background: 'rgba(212, 168, 75, 0.08)' }}>
+                <div className="flex items-start gap-2">
+                  <span className="text-base">💡</span>
+                  <div>
+                    <div className="text-sm font-medium mb-1" style={{ color: '#c41e3a' }}>{selectedShensha}</div>
+                    <p className="text-xs leading-relaxed" style={{ color: '#2d2a26' }}>
+                      {shenshaDescriptions[selectedShensha]}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

@@ -58,13 +58,13 @@ export default function EditChartPage() {
           setGender(data.gender || '男');
         }
       } else {
-        const mockChart = mockCharts.find(c => c.id === chartId);
+        const mockChart = mockCharts.find(c => c.id === chartId) as (UserChart & { gender?: string; birth_hour?: number }) | undefined;
         if (mockChart) {
-          setChart(mockChart as UserChart);
+          setChart(mockChart);
           setName(mockChart.name);
           setBirthDate(mockChart.birth_date);
           setBirthHour(12);
-          setGender('男');
+          setGender(mockChart.gender || '男');
         }
       }
     } catch (err) {

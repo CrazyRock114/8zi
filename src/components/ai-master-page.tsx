@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { MASTERS, type Master } from '@/lib/ai-master';
 
 interface AIMasterPageProps {
@@ -20,46 +21,80 @@ interface AIMasterPageProps {
 
 export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
   const [selectedMaster, setSelectedMaster] = useState<Master | null>(null);
-  const [messages, setMessages] = useState<Array<{role: string; content: string}>>([]);
+  const [messages, setMessages] = useState<Array<{role: 'user' | 'assistant'; content: string}>>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  // 命理师头像映射
+  const masterImages: Record<string, string> = {
+    '子平居士': '/master-ziqing.jpeg',
+    '灵犀真人': '/master-lingxi.jpeg',
+    '玄机散人': '/master-xuanji.jpeg',
+    '玉兮仙子': '/master-yuxi.png',
+    '星辰圣女': '/master-xingchen.png',
+    '天命大师': '/master-tianming.jpeg'
+  };
+
+  // 滚动到底部
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  // 选择命理师并初始化对话
   const handleSelectMaster = (master: Master) => {
     setSelectedMaster(master);
+    setMessages([]);
+    
+    // 构建命盘信息
+    const chartInfo = chartData 
+      ? `年柱${chartData.yearPillar}、月柱${chartData.monthPillar}、日柱${chartData.dayPillar}、时柱${chartData.hourPillar}，五行分布：木${chartData.fiveElements['木']}、火${chartData.fiveElements['火']}、土${chartData.fiveElements['土']}、金${chartData.fiveElements['金']}、水${chartData.fiveElements['水']}，命局强弱：${chartData.dayMasterStrength}，纳音五行：${chartData.nayin}，命宫：${chartData.mingGong}`
+      : '用户尚未录入命盘';
+
     setMessages([
       {
         role: 'assistant',
-        content: `${master.greeting}\n\n命盘信息：${chartData ? 
-          `${chartData.yearPillar}年 ${chartData.monthPillar}月 ${chartData.dayPillar}日 ${chartData.hourPillar}时` : 
-          '尚未录入命盘'}`
+        content: `${master.greeting}\n\n命盘信息：${chartInfo}\n\n请告诉我你的困惑，我将结合命盘为你指点迷津。`
       }
     ]);
+
+    // 自动聚焦输入框
+    setTimeout(() => inputRef.current?.focus(), 100);
   };
 
+  // 发送消息
   const handleSendMessage = async () => {
-    if (!input.trim() || !selectedMaster) return;
+    if (!input.trim() || !selectedMaster || isLoading) return;
 
-    const userMessage = { role: 'user', content: input };
+    const userMessage = { role: 'user' as const, content: input };
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     setIsLoading(true);
 
     try {
+      // 构建历史消息
+      const historyMessages = messages.map(m => ({
+        role: m.role,
+        content: m.content
+      }));
+
       const response = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: 'deepseek-chat',
+          masterId: selectedMaster.id,
           messages: [
-            {
-              role: 'system',
-              content: `${selectedMaster.systemPrompt}\n\n命盘信息：${chartData ? 
-                `年柱${chartData.yearPillar}、月柱${chartData.monthPillar}、日柱${chartData.dayPillar}、时柱${chartData.hourPillar}，五行分布：${JSON.stringify(chartData.fiveElements)}，命局强弱：${chartData.dayMasterStrength}，纳音五行：${chartData.nayin}，` : 
-                '用户尚未录入命盘'}`
-            },
-            ...messages,
-            userMessage
+            ...historyMessages,
+            { role: 'user', content: currentInput }
           ],
+          chartData: chartData,
           stream: true
         })
       });
@@ -103,7 +138,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
         throw new Error('API request failed');
       }
     } catch (error) {
-      // 演示模式
+      // 演示模式响应
       const demoResponses = [
         `善哉此问。观尔命盘，日主${chartData?.dayPillar.charAt(0) || '戊'}土厚重，需火来生扶。你所问之事，宜在木火旺相之日求之，事半功倍。`,
         `汝命带${chartData?.tenGods[0] || '劫财'}，此乃机缘之兆。凡事豫则立，不豫则废。吾观天机，此事成败在于三日内之抉择。`,
@@ -116,21 +151,12 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
     }
   };
 
-  const quickQuestions = selectedMaster ? [
+  const quickQuestions = [
     '我的事业运势如何？',
     '近期财运走向？',
     '感情姻缘指点',
     '今年流年运势'
-  ] : [];
-
-  const masterImages: Record<string, string> = {
-    '子平居士': '/master-ziqing.png',
-    '灵犀真人': '/master-lingxi.png',
-    '玄机散人': '/master-xuanji.png',
-    '玉兮仙子': '/master-yuxi.png',
-    '星辰圣女': '/master-xingchen.png',
-    '天命大师': '/master-tianming.png'
-  };
+  ];
 
   return (
     <div 
@@ -174,53 +200,43 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
             className="px-6 py-3 flex items-center gap-3"
             style={{ background: 'rgba(184, 134, 11, 0.05)' }}
           >
-            <img
-              src={masterImages[selectedMaster.name] || ''}
-              alt={selectedMaster.name}
-              className="w-10 h-10 rounded-full object-cover"
-              onError={(e) => {
-                (e.target as HTMLImageElement).style.display = 'none';
-                (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-              }}
-            />
-            <div 
-              className="hidden w-10 h-10 rounded-full flex items-center justify-center text-xl"
-              style={{ background: 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)' }}
-            >
-              {selectedMaster.avatar}
+            <div className="relative">
+              <img
+                src={masterImages[selectedMaster.name]}
+                alt={selectedMaster.name}
+                className="w-10 h-10 rounded-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                  (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                }}
+              />
+              <div 
+                className="hidden w-10 h-10 rounded-full flex items-center justify-center text-xl"
+                style={{ background: 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)' }}
+              >
+                {selectedMaster.avatar}
+              </div>
             </div>
             <div>
               <div className="text-sm font-medium" style={{ color: '#3d3429' }}>
                 {selectedMaster.name}
               </div>
               <div className="text-xs" style={{ color: '#7a6f5d' }}>
-                {selectedMaster.expertise}
+                {selectedMaster.expertise.slice(0, 2).join('、')}
               </div>
             </div>
+            {chartData && (
+              <span 
+                className="ml-auto text-xs px-2 py-1 rounded-full"
+                style={{ 
+                  background: 'rgba(91, 122, 100, 0.1)',
+                  color: '#5d7a64'
+                }}
+              >
+                命盘已同步
+              </span>
+            )}
           </div>
-
-          {/* 快捷问题 */}
-          {!messages.length && (
-            <div className="px-6 py-4">
-              <p className="text-xs mb-3" style={{ color: '#a89f8a' }}>快捷提问</p>
-              <div className="flex flex-wrap gap-2">
-                {quickQuestions.map((q, i) => (
-                  <button
-                    key={i}
-                    onClick={() => { setInput(q); handleSendMessage(); }}
-                    className="px-3 py-2 rounded-full text-xs transition-all"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.9)',
-                      border: '1px solid rgba(184, 134, 11, 0.2)',
-                      color: '#7a6f5d'
-                    }}
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* 消息列表 */}
           <div className="flex-1 px-6 py-4 space-y-4 overflow-auto">
@@ -229,8 +245,18 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                 key={i} 
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
+                {msg.role === 'assistant' && (
+                  <img
+                    src={masterImages[selectedMaster.name]}
+                    alt={selectedMaster.name}
+                    className="w-8 h-8 rounded-full object-cover mr-2 self-end"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                )}
                 <div 
-                  className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                  className={`max-w-[75%] rounded-2xl px-4 py-3 ${
                     msg.role === 'user' 
                       ? 'rounded-br-md' 
                       : 'rounded-bl-md'
@@ -238,7 +264,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                   style={{
                     background: msg.role === 'user' 
                       ? 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)'
-                      : 'rgba(255, 255, 255, 0.9)',
+                      : 'rgba(255, 255, 255, 0.95)',
                     color: msg.role === 'user' ? '#fff' : '#3d3429',
                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)'
                   }}
@@ -249,18 +275,27 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
             ))}
             {isLoading && (
               <div className="flex justify-start">
+                <img
+                  src={masterImages[selectedMaster.name]}
+                  alt={selectedMaster.name}
+                  className="w-8 h-8 rounded-full object-cover mr-2 self-end"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                  }}
+                />
                 <div 
                   className="rounded-2xl rounded-bl-md px-4 py-3"
-                  style={{ background: 'rgba(255, 255, 255, 0.9)' }}
+                  style={{ background: 'rgba(255, 255, 255, 0.95)' }}
                 >
                   <div className="flex items-center gap-1">
-                    <div className="w-2 h-2 rounded-full bg-[#b8860b] animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <div className="w-2 h-2 rounded-full bg-[#b8860b] animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <div className="w-2 h-2 rounded-full bg-[#b8860b] animate-bounce" style={{ animationDelay: '300ms' }} />
+                    <div className="w-2 h-2 rounded-full animate-bounce" style={{ background: '#b8860b', animationDelay: '0ms' }} />
+                    <div className="w-2 h-2 rounded-full animate-bounce" style={{ background: '#b8860b', animationDelay: '150ms' }} />
+                    <div className="w-2 h-2 rounded-full animate-bounce" style={{ background: '#b8860b', animationDelay: '300ms' }} />
                   </div>
                 </div>
               </div>
             )}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* 输入框 */}
@@ -272,10 +307,11 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
             }}
           >
             <input
+              ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+              onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage()}
               placeholder="请输入您的问题..."
               className="flex-1 px-4 py-3 rounded-xl text-sm focus:outline-none"
               style={{ 
@@ -288,7 +324,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
             <button
               onClick={handleSendMessage}
               disabled={!input.trim() || isLoading}
-              className="px-6 py-3 rounded-xl text-white font-medium disabled:opacity-50"
+              className="px-6 py-3 rounded-xl text-white font-medium disabled:opacity-50 transition-all hover:scale-105"
               style={{ background: 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)' }}
             >
               发送
@@ -316,31 +352,47 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                 }}
               >
                 <div className="flex flex-col items-center text-center">
-                  <img
-                    src={masterImages[master.name] || ''}
-                    alt={master.name}
-                    className="w-16 h-16 rounded-full object-cover mb-3"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                      (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-                    }}
-                  />
-                  <div 
-                    className="hidden w-16 h-16 rounded-full flex items-center justify-center text-3xl mb-3"
-                    style={{ background: 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)' }}
-                  >
-                    {master.avatar}
+                  <div className="relative mb-3">
+                    <img
+                      src={masterImages[master.name]}
+                      alt={master.name}
+                      className="w-16 h-16 rounded-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                        (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+                      }}
+                    />
+                    <div 
+                      className="hidden w-16 h-16 rounded-full flex items-center justify-center text-3xl"
+                      style={{ background: 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)' }}
+                    >
+                      {master.avatar}
+                    </div>
+                    {/* 性别标识 */}
+                    <div 
+                      className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium"
+                      style={{
+                        background: master.gender === 'female' ? 'rgba(155, 35, 53, 0.9)' : 'rgba(91, 122, 100, 0.9)',
+                        color: '#fff'
+                      }}
+                    >
+                      {master.gender === 'female' ? '♀' : '♂'}
+                    </div>
                   </div>
                   <h3 className="font-medium mb-1" style={{ color: '#3d3429' }}>{master.name}</h3>
-                  <p className="text-xs mb-2" style={{ color: '#7a6f5d' }}>{master.expertise}</p>
+                  <p className="text-xs mb-2" style={{ color: '#7a6f5d' }}>{master.expertise[0]}</p>
                   <span 
                     className="text-xs px-2 py-1 rounded-full"
                     style={{ 
-                      background: master.gender === 'male' ? 'rgba(91, 122, 100, 0.1)' : 'rgba(155, 35, 53, 0.1)',
-                      color: master.gender === 'male' ? '#5d7a64' : '#9b2335'
+                      background: master.levelOrder === 1 ? 'rgba(91, 122, 100, 0.1)' : 
+                                 master.levelOrder === 2 ? 'rgba(90, 122, 138, 0.1)' :
+                                 master.levelOrder === 3 ? 'rgba(184, 134, 11, 0.1)' : 'rgba(155, 35, 53, 0.1)',
+                      color: master.levelOrder === 1 ? '#5d7a64' : 
+                             master.levelOrder === 2 ? '#5a7a8a' :
+                             master.levelOrder === 3 ? '#8a6508' : '#9b2335'
                     }}
                   >
-                    {master.gender === 'male' ? '乾' : '坤'}
+                    {master.level}
                   </span>
                 </div>
               </button>

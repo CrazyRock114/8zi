@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { type BaziChart } from '@/lib/bazi';
 
@@ -16,11 +16,15 @@ interface ChartDisplayProps {
   onBack: () => void;
   onShare?: () => void;
   onUnlockFull?: () => void;
+  onStartChat?: () => void;
 }
 
-export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }: ChartDisplayProps) {
+export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull, onStartChat }: ChartDisplayProps) {
   const [showFullAnalysis, setShowFullAnalysis] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showScrollHint, setShowScrollHint] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const mainRef = useRef<HTMLDivElement>(null);
 
   const elementColors: Record<string, string> = {
     '木': '#5d7a64',
@@ -33,13 +37,33 @@ export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }:
   const elementEmojis: Record<string, string> = {
     '木': '🪵',
     '火': '🔥',
-    '土': '🏔️',
+    '土': '⛰️',
     '金': '⚪',
     '水': '💧'
   };
 
   const fiveElements = chart.fiveElements;
   const maxCount = Math.max(...Object.values(fiveElements), 1);
+
+  // 滚动到顶部
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // 显示下滑提示
+    const timer = setTimeout(() => setShowScrollHint(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // 监听滚动
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 100) {
+        setHasScrolled(true);
+        setShowScrollHint(false);
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleShare = () => {
     const shareText = `我的命盘：${chart.yearPillar} · ${chart.monthPillar} · ${chart.dayPillar} · ${chart.hourPillar}`;
@@ -53,8 +77,9 @@ export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }:
 
   return (
     <div 
-      className="min-h-screen pb-20"
+      className="min-h-screen pb-32"
       style={{ background: 'linear-gradient(180deg, #faf6f0 0%, #f5ede3 100%)' }}
+      ref={mainRef}
     >
       {/* 顶部导航 */}
       <header 
@@ -332,18 +357,22 @@ export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }:
         {showFullAnalysis && (
           <div className="space-y-4 animate-fade-in-up">
             {[
-              { icon: '💼', title: '事业篇', content: '你的事业宫坐辰土，与日主相扶...', tips: ['适宜行业：教育、文化、金融', '关键年份：2025、2028'] },
-              { icon: '💰', title: '财富篇', content: '财星为壬水落于时支，暗示财运...', tips: ['理财特点：宜稳不宜激进', '财富高峰：35-40岁'] },
-              { icon: '❤️', title: '情感篇', content: '配偶宫为辰，与日主比和...', tips: ['理想伴侣：木、火命人为佳', '桃花方位：正北、正东'] }
+              { icon: '💼', title: '事业篇', content: '你的事业宫坐辰土，与日主相扶。在教育、文化领域有天赋展现。木火年份事业攀升明显，如2025年、2028年注意把握机遇。适宜从事教育培训、文字创作、金融投资等与火土相关的行业。', tips: ['适宜行业：教育、文化、金融', '关键年份：2025、2028'] },
+              { icon: '💰', title: '财富篇', content: '财星为壬水落于时支，暗示财运与晚年积累有关。偏财运势较好，可尝试稳健投资。土为财库，宜在本地发展，忌盲目向外扩张。35-40岁是财富快速增长期。', tips: ['理财特点：宜稳不宜激进', '财富高峰：35-40岁'] },
+              { icon: '❤️', title: '情感篇', content: '配偶宫为辰，与日主比和，感情稳定。木火旺相之年姻缘运佳。单身的你宜把握春夏之交，已婚者需注意沟通。理想伴侣为木、火命人，桃花方位在正北、正东方。', tips: ['理想伴侣：木、火命人为佳', '桃花方位：正北、正东'] }
             ].map((item, i) => (
               <div 
                 key={i}
                 className="rounded-2xl p-6"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  border: '1px solid rgba(184, 134, 11, 0.15)'
+                }}
               >
                 <h3 className="text-lg font-medium mb-3 flex items-center gap-2" style={{ color: '#9b2335' }}>
                   <span>{item.icon}</span> {item.title}
                 </h3>
-                <p className="text-sm leading-relaxed" style={{ color: '#7a6f5d' }}>{item.content}</p>
+                <p className="text-sm leading-relaxed" style={{ color: '#5a4a3a' }}>{item.content}</p>
                 <div className="mt-3 space-y-2">
                   {item.tips.map((tip, j) => (
                     <div key={j} className="flex justify-between text-sm">
@@ -358,6 +387,26 @@ export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }:
           </div>
         )}
       </main>
+
+      {/* 底部下滑提示浮标 */}
+      {showScrollHint && !hasScrolled && (
+        <div 
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 animate-bounce-in"
+        >
+          <div 
+            className="flex items-center gap-2 px-4 py-2 rounded-full shadow-lg"
+            style={{ 
+              background: 'rgba(26, 22, 18, 0.9)',
+              backdropFilter: 'blur(10px)'
+            }}
+          >
+            <span className="text-sm" style={{ color: '#d4a84b' }}>继续下滑查看更多解读</span>
+            <svg className="w-4 h-4 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="#d4a84b">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </div>
+        </div>
+      )}
 
       {/* 底部提示 */}
       <div className="px-6 py-4 text-center">

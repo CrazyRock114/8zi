@@ -9,11 +9,26 @@ function buildSystemPrompt(masterId: string, chartData?: any): string {
     return '你是一位中国传统的命理师，善于解读八字命盘。';
   }
 
-  let prompt = master.systemPrompt || '';
+  let prompt = '';
+
+  // 命理师人格设定（简洁版，不要太长）
+  prompt += `你是"${master.name}"，${master.title}。\n`;
+  prompt += `性格特点：${master.personality}\n`;
+  prompt += `说话风格：${master.style}\n\n`;
+
+  // 核心行为准则
+  prompt += `## 行为准则（必须严格遵守）
+1. **必须直接回答用户的问题**，不要绕弯子，不要重复泛泛的命盘概述
+2. 用户问事业就分析事业，问感情就分析感情，问财运就分析财运，不要每次都把所有方面讲一遍
+3. 如果用户问的具体，你的回答也要具体；如果用户问的笼统，你可以先追问再回答
+4. 引用命盘中的具体干支、五行、神煞来支撑你的分析，不要只用模糊的说法
+5. 给出具体的时间段、方向、建议，而不是"需注意""宜谨慎"这类空话
+6. 不要每次回复都重新介绍命盘基本信息（如"你出生于XX年"），用户已经知道了
+7. 保持${master.name}的语言风格，但不要为了风格而牺牲内容\n\n`;
 
   // 如果有命盘数据，追加命盘信息
   if (chartData) {
-    prompt += `\n\n## 当前用户命盘信息\n`;
+    prompt += `## 用户命盘（请基于此回答问题）\n`;
     if (chartData.birthDate) prompt += `- 出生日期：${chartData.birthDate}\n`;
     if (chartData.birthHour != null) prompt += `- 出生时辰：${chartData.birthHour}时\n`;
     if (chartData.gender) prompt += `- 性别：${chartData.gender}\n`;
@@ -30,8 +45,13 @@ function buildSystemPrompt(masterId: string, chartData?: any): string {
     if (chartData.shenshas && chartData.shenshas.length > 0) {
       prompt += `- 神煞：${chartData.shenshas.join('、')}\n`;
     }
-
-    prompt += `\n请严格基于以上命盘信息来回答用户的问题，务必结合具体八字做出针对性解读，不要给出泛泛而谈的回答。\n`;
+    if (chartData.tenGods) {
+      prompt += `- 十神：${JSON.stringify(chartData.tenGods)}\n`;
+    }
+    if (chartData.hiddenStems) {
+      prompt += `- 藏干：${JSON.stringify(chartData.hiddenStems)}\n`;
+    }
+    prompt += `\n请严格按照以上命盘信息，针对用户的具体问题做出有针对性的专业解读。\n`;
   }
 
   return prompt;
@@ -72,10 +92,14 @@ export async function POST(request: NextRequest) {
     // 构建系统提示词
     const systemPrompt = buildSystemPrompt(masterId, chartData);
 
-    // 构建消息列表
+    // 构建消息列表 - 只保留最近10轮对话避免上下文过长
+    const trimmedMessages = (clientMessages || [])
+      .filter((m: any) => m.role === 'user' || m.role === 'assistant')
+      .slice(-20);
+
     const messages = [
       { role: 'system' as const, content: systemPrompt },
-      ...(clientMessages || []).filter((m: any) => m.role === 'user' || m.role === 'assistant'),
+      ...trimmedMessages,
     ];
 
     // 确保最后一条是用户消息
@@ -117,10 +141,9 @@ export async function POST(request: NextRequest) {
             controller.close();
           } catch (error: any) {
             console.error('Stream error:', error);
-            // 发送错误信息后关闭
             const errorData = JSON.stringify({
               choices: [{
-                delta: { content: `\n\n[解读出错，请稍后重试]` },
+                delta: { content: `\n\n[解读暂时不可用，请稍后重试]` },
                 finish_reason: 'stop'
               }]
             });

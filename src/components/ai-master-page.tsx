@@ -83,35 +83,8 @@ export function AIMasterPage({ onBack, chartData, preSelectedMaster }: AIMasterP
     setInput('');
     setIsLoading(true);
 
-    // 开始流式输出，先显示间断性说明
-    const introPhrases = [
-      '观君命盘，',
-      '细细思量...',
-      '吾已心中有数，',
-      '请君静听...'
-    ];
-    
-    let introIndex = 0;
-    let introContent = '';
-    
-    // 先输出间断性介绍
+    // 创建空的AI回复占位
     setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
-    
-    const introInterval = setInterval(() => {
-      if (introIndex < introPhrases.length) {
-        introContent += introPhrases[introIndex];
-        setMessages(prev => {
-          const updated = [...prev];
-          if (updated.length > 0) {
-            updated[updated.length - 1] = { role: 'assistant', content: introContent };
-          }
-          return updated;
-        });
-        introIndex++;
-      } else {
-        clearInterval(introInterval);
-      }
-    }, 400);
 
     try {
       const response = await fetch('/api/ai', {
@@ -130,10 +103,6 @@ export function AIMasterPage({ onBack, chartData, preSelectedMaster }: AIMasterP
         const decoder = new TextDecoder();
         let fullContent = '';
         let buffer = '';
-
-        // 等待间断性说明完成后开始主内容
-        await new Promise(resolve => setTimeout(resolve, introPhrases.length * 400 + 200));
-        clearInterval(introInterval);
 
         while (true) {
           const { done, value } = await reader.read();
@@ -154,7 +123,7 @@ export function AIMasterPage({ onBack, chartData, preSelectedMaster }: AIMasterP
                   setMessages(prev => {
                     const updated = [...prev];
                     if (updated.length > 0) {
-                      updated[updated.length - 1] = { role: 'assistant', content: introContent + fullContent };
+                      updated[updated.length - 1] = { role: 'assistant', content: fullContent };
                     }
                     return updated;
                   });
@@ -163,37 +132,23 @@ export function AIMasterPage({ onBack, chartData, preSelectedMaster }: AIMasterP
             }
           }
         }
-        
-        if (!fullContent.trim()) {
-          fullContent = generateFallbackResponse(selectedMaster.name, chartData);
-          setMessages(prev => {
-            const updated = [...prev];
-            if (updated.length > 0) {
-              updated[updated.length - 1] = { role: 'assistant', content: introContent + fullContent };
-            }
-            return updated;
-          });
-        }
       } else {
         throw new Error('API error');
       }
     } catch (error) {
-      const fallbackResponse = generateFallbackResponse(selectedMaster.name, chartData);
       setMessages(prev => {
         const updated = [...prev];
         if (updated.length > 0) {
-          updated[updated.length - 1] = { role: 'assistant', content: introContent + fallbackResponse };
+          updated[updated.length - 1] = { 
+            role: 'assistant', 
+            content: '抱歉，解读暂时不可用，请稍后重试。' 
+          };
         }
         return updated;
       });
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const generateFallbackResponse = (masterName: string, chartData?: any): string => {
-    const dayStem = chartData?.dayPillar?.charAt(0) || '戊';
-    return `善哉此问。观尔命盘，日主${dayStem}土厚重，需火来生扶。你所问之事，吾已心中有数，请细细道来...\n\n由于篇幅所限，请针对具体问题提问，吾当为你详细解读。`;
   };
 
   const quickQuestions = [

@@ -50,7 +50,7 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
       </div>
 
       {/* 顶部导航 */}
-      <header className="relative z-10 flex items-center p-6">
+      <header className="relative z-10 flex items-center px-6 py-4">
         <button 
           onClick={onBack} 
           className="p-2 rounded-full transition-all hover:bg-black/5"
@@ -66,7 +66,7 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
       </header>
 
       {/* 进度指示 */}
-      <div className="relative z-10 px-6 mb-8">
+      <div className="relative z-10 px-6 mb-6">
         <div className="flex items-center justify-center gap-2">
           {[
             { num: 1, label: '性别' },
@@ -103,10 +103,10 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
         </div>
       </div>
 
-      {/* 表单内容 */}
-      <main className="relative z-10 px-6 space-y-6">
+      {/* 表单内容 - 使用 glass-card */}
+      <main className="relative z-10 px-5 space-y-5">
         {/* 引导语 */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-4">
           <p className="text-sm" style={{ color: '#7a6f5d' }}>
             {step === 1 && '在命运的起点，我们相遇'}
             {step === 2 && '时光流转，命运交织'}
@@ -116,40 +116,33 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
 
         {/* 性别选择 */}
         {step === 1 && (
-          <div className="space-y-6 animate-fade-in-up">
-            <div 
-              className="rounded-2xl p-6"
-              style={{
-                background: 'rgba(255, 255, 255, 0.9)',
-                border: '1px solid rgba(184, 134, 11, 0.15)',
-                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
-              }}
-            >
+          <div className="space-y-5 animate-fade-in-up">
+            <div className="glass-card">
               <label className="text-sm mb-4 block" style={{ color: '#7a6f5d' }}>您的性别</label>
               <div className="grid grid-cols-2 gap-4">
                 <button
                   onClick={() => { setGender('男'); setStep(2); }}
-                  className={`p-5 rounded-xl border-2 transition-all ${
+                  className={`py-4 rounded-xl border-2 transition-all ${
                     gender === '男' 
                       ? 'border-[#9b2335] bg-[#9b2335]/5' 
                       : 'border-[rgba(184,134,11,0.2)] hover:border-[rgba(184,134,11,0.4)]'
                   }`}
                 >
-                  <div className="text-4xl mb-2">♂</div>
-                  <div className="font-medium" style={{ color: gender === '男' ? '#9b2335' : '#5a4a3a' }}>男</div>
-                  <div className="text-xs mt-1" style={{ color: '#a89f8a' }}>乾道成男</div>
+                  <div className="text-3xl mb-1">♂</div>
+                  <div className="font-medium text-sm" style={{ color: gender === '男' ? '#9b2335' : '#5a4a3a' }}>男</div>
+                  <div className="text-xs mt-0.5" style={{ color: '#a89f8a' }}>乾道成男</div>
                 </button>
                 <button
                   onClick={() => { setGender('女'); setStep(2); }}
-                  className={`p-5 rounded-xl border-2 transition-all ${
+                  className={`py-4 rounded-xl border-2 transition-all ${
                     gender === '女' 
                       ? 'border-[#9b2335] bg-[#9b2335]/5' 
                       : 'border-[rgba(184,134,11,0.2)] hover:border-[rgba(184,134,11,0.4)]'
                   }`}
                 >
-                  <div className="text-4xl mb-2">♀</div>
-                  <div className="font-medium" style={{ color: gender === '女' ? '#9b2335' : '#5a4a3a' }}>女</div>
-                  <div className="text-xs mt-1" style={{ color: '#a89f8a' }}>坤道成女</div>
+                  <div className="text-3xl mb-1">♀</div>
+                  <div className="font-medium text-sm" style={{ color: gender === '女' ? '#9b2335' : '#5a4a3a' }}>女</div>
+                  <div className="text-xs mt-0.5" style={{ color: '#a89f8a' }}>坤道成女</div>
                 </button>
               </div>
             </div>
@@ -158,21 +151,14 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
 
         {/* 出生日期 */}
         {step === 2 && (
-          <div className="space-y-6 animate-fade-in-up">
-            <div 
-              className="rounded-2xl p-6"
-              style={{
-                background: 'rgba(255, 255, 255, 0.9)',
-                border: '1px solid rgba(184, 134, 11, 0.15)',
-                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
-              }}
-            >
+          <div className="space-y-5 animate-fade-in-up">
+            <div className="glass-card">
               <label className="text-sm mb-4 block" style={{ color: '#7a6f5d' }}>出生日期</label>
               <input
                 type="date"
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full rounded-xl p-4 text-base focus:outline-none"
+                className="w-full rounded-xl px-4 py-3.5 text-base focus:outline-none"
                 style={{ 
                   background: 'rgba(184, 134, 11, 0.05)',
                   border: '1px solid rgba(184, 134, 11, 0.2)',
@@ -200,15 +186,8 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
 
         {/* 出生时辰 */}
         {step === 3 && (
-          <div className="space-y-6 animate-fade-in-up">
-            <div 
-              className="rounded-2xl p-6"
-              style={{
-                background: 'rgba(255, 255, 255, 0.9)',
-                border: '1px solid rgba(184, 134, 11, 0.15)',
-                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)'
-              }}
-            >
+          <div className="space-y-5 animate-fade-in-up">
+            <div className="glass-card">
               <label className="text-sm mb-4 block" style={{ color: '#7a6f5d' }}>出生时辰</label>
               <div className="grid grid-cols-3 gap-3">
                 {HOUR_BRANCHES.map((branch) => {
@@ -218,19 +197,19 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
                     <button
                       key={branch}
                       onClick={() => setBirthHour(hourRange[0])}
-                      className={`p-3 rounded-xl border-2 transition-all text-center ${
+                      className={`py-3 rounded-xl border-2 transition-all text-center ${
                         isSelected
                           ? 'border-[#9b2335] bg-[#9b2335]/5'
                           : 'border-[rgba(184,134,11,0.15)] hover:border-[rgba(184,134,11,0.3)]'
                       }`}
                     >
                       <div 
-                        className="font-medium"
+                        className="font-medium text-sm"
                         style={{ color: isSelected ? '#9b2335' : '#5a4a3a' }}
                       >
                         {branch}时
                       </div>
-                      <div className="text-xs mt-1" style={{ color: '#a89f8a' }}>
+                      <div className="text-xs mt-0.5" style={{ color: '#a89f8a' }}>
                         {hourRange[0].toString().padStart(2, '0')}:00
                       </div>
                     </button>
@@ -240,7 +219,7 @@ export function BirthInputPage({ onBack, onSubmit, isLoading }: BirthInputPagePr
 
               {/* 时辰说明 */}
               <div 
-                className="rounded-xl p-4 mt-4"
+                className="rounded-xl px-4 py-3 mt-4"
                 style={{ background: 'rgba(184, 134, 11, 0.05)' }}
               >
                 <p className="text-xs mb-2 flex items-center gap-2" style={{ color: '#7a6f5d' }}>

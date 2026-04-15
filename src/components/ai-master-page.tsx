@@ -165,7 +165,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <h1 className="flex-1 text-center text-lg font-medium" style={{ color: '#2d2a26' }}>
+          <h1 className="flex-1 text-center text-base font-medium" style={{ color: '#2d2a26' }}>
             {selectedMaster ? selectedMaster.name : 'AI命理师'}
           </h1>
           {selectedMaster ? (
@@ -187,27 +187,27 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
         /* 对话界面 */
         <div className="flex-1 flex flex-col relative">
           {/* 命理师信息栏 */}
-          <div className="mx-4 mt-4 glass-card p-4 rounded-2xl">
+          <div className="mx-5 mt-4 glass-card p-4 rounded-2xl">
             <div className="flex items-center gap-3">
               <div className="relative flex-shrink-0">
                 <img
                   src={masterImagesFantasy[selectedMaster.name]}
                   alt={selectedMaster.name}
-                  className="w-12 h-12 rounded-full object-cover avatar-glow"
+                  className="w-11 h-11 rounded-full object-cover avatar-glow"
                   onError={(e) => {
                     (e.target as HTMLImageElement).style.display = 'none';
                     (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
                   }}
                 />
                 <div 
-                  className="hidden w-12 h-12 rounded-full flex items-center justify-center text-2xl"
+                  className="hidden w-11 h-11 rounded-full flex items-center justify-center text-xl"
                   style={{ background: 'linear-gradient(135deg, #c41e3a 0%, #e85a6b 100%)' }}
                 >
                   {selectedMaster.avatar}
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium" style={{ color: '#2d2a26' }}>
+                <div className="font-medium text-sm" style={{ color: '#2d2a26' }}>
                   {selectedMaster.name}
                 </div>
                 <div className="text-xs truncate" style={{ color: '#8b8578' }}>
@@ -222,8 +222,8 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
             </div>
           </div>
 
-          {/* 消息列表 */}
-          <div className="flex-1 px-4 py-4 space-y-4 overflow-auto">
+          {/* 消息列表 - 增加左右padding */}
+          <div className="flex-1 px-5 py-4 space-y-4 overflow-auto">
             {messages.map((msg, i) => (
               <div 
                 key={i} 
@@ -240,19 +240,19 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                   />
                 )}
                 <div 
-                  className={`max-w-[78%] rounded-3xl px-5 py-3 ${
+                  className={`max-w-[82%] rounded-2xl px-4 py-3 ${
                     msg.role === 'user' ? 'rounded-br-md' : 'rounded-bl-md'
                   }`}
                   style={{
                     background: msg.role === 'user' 
                       ? 'linear-gradient(135deg, #c41e3a 0%, #e85a6b 100%)'
-                      : 'rgba(255, 255, 255, 0.88)',
+                      : 'rgba(255, 255, 255, 0.9)',
                     color: msg.role === 'user' ? '#fff' : '#2d2a26',
-                    boxShadow: '0 4px 15px rgba(0, 0, 0, 0.08)',
+                    boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
                     backdropFilter: 'blur(10px)'
                   }}
                 >
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap text-responsive">{msg.content}</p>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ lineHeight: '1.75' }}>{msg.content}</p>
                 </div>
               </div>
             ))}
@@ -267,7 +267,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                     (e.target as HTMLImageElement).style.display = 'none';
                   }}
                 />
-                <div className="rounded-3xl rounded-bl-md px-5 py-3 bg-white/80 backdrop-blur-sm">
+                <div className="rounded-2xl rounded-bl-md px-4 py-3 bg-white/90 backdrop-blur-sm">
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full animate-bounce" style={{ background: '#d4a84b', animationDelay: '0ms' }} />
                     <div className="w-2 h-2 rounded-full animate-bounce" style={{ background: '#d4a84b', animationDelay: '150ms' }} />
@@ -281,8 +281,8 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
 
           {/* 快捷问题 */}
           {!messages.length && (
-            <div className="px-4 pb-2">
-              <p className="text-xs mb-2 ml-2" style={{ color: '#8b8578' }}>快捷提问</p>
+            <div className="px-5 pb-3">
+              <p className="text-xs mb-2 ml-1" style={{ color: '#8b8578' }}>快捷提问</p>
               <div className="flex flex-wrap gap-2">
                 {quickQuestions.map((q, i) => (
                   <button
@@ -299,7 +299,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
           )}
 
           {/* 输入框 */}
-          <div className="px-4 py-4 glass-card mx-4 mb-4 rounded-2xl">
+          <div className="px-5 py-4 glass-card mx-5 mb-4 rounded-2xl">
             <div className="flex gap-3">
               <input
                 ref={inputRef}
@@ -314,7 +314,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
               <button
                 onClick={handleSendMessage}
                 disabled={!input.trim() || isLoading}
-                className="px-6 py-3 cinnabar-glow text-white rounded-xl font-medium disabled:opacity-50 flex-shrink-0"
+                className="px-5 py-3 cinnabar-glow text-white rounded-xl font-medium disabled:opacity-50 flex-shrink-0 text-sm"
               >
                 发送
               </button>
@@ -322,10 +322,10 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
           </div>
         </div>
       ) : (
-        /* 命理师列表 */
-        <main className="flex-1 px-4 py-6 space-y-5 overflow-auto">
+        /* 命理师列表 - 增加左右padding */
+        <main className="flex-1 px-5 py-6 space-y-5 overflow-auto">
           <div className="text-center mb-4">
-            <h2 className="text-2xl font-medium mb-2 gradient-text">六位名师</h2>
+            <h2 className="text-xl font-medium mb-2 gradient-text">六位名师</h2>
             <p className="text-sm" style={{ color: '#8b8578' }}>各擅专长，为你指点迷津</p>
           </div>
 
@@ -341,16 +341,15 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                   <img
                     src={masterImagesFantasy[master.name]}
                     alt={master.name}
-                    className="w-18 h-18 rounded-full object-cover avatar-glow mx-auto"
-                    style={{ width: '4.5rem', height: '4.5rem' }}
+                    className="w-16 h-16 rounded-full object-cover avatar-glow mx-auto"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                       (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
                     }}
                   />
                   <div 
-                    className="hidden w-18 h-18 rounded-full flex items-center justify-center text-3xl mx-auto"
-                    style={{ width: '4.5rem', height: '4.5rem', background: 'linear-gradient(135deg, #c41e3a 0%, #e85a6b 100%)' }}
+                    className="hidden w-16 h-16 rounded-full flex items-center justify-center text-2xl mx-auto"
+                    style={{ background: 'linear-gradient(135deg, #c41e3a 0%, #e85a6b 100%)' }}
                   >
                     {master.avatar}
                   </div>
@@ -364,7 +363,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
                     {master.gender === 'female' ? '♀' : '♂'}
                   </div>
                 </div>
-                <h3 className="font-medium mb-1" style={{ color: '#2d2a26' }}>{master.name}</h3>
+                <h3 className="font-medium text-sm mb-1" style={{ color: '#2d2a26' }}>{master.name}</h3>
                 <p className="text-xs mb-2" style={{ color: '#8b8578' }}>{master.expertise[0]}</p>
                 <span 
                   className={`text-xs px-3 py-1 rounded-full inline-block ${

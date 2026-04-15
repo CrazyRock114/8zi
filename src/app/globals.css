@@ -371,16 +371,42 @@ body {
   }
 }
 
+/* 全局内容区域内边距 - 防止文字顶边 */
+.page-content {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .page-content {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* 卡片内部内容边距 */
+.card-content {
+  padding: 1.25rem;
+}
+
+/* 列表项间距 */
+.list-item {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
 /* 响应式字体大小 */
 .text-responsive {
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 @media (min-width: 768px) {
   .text-responsive {
-    font-size: 1.125rem;
-    line-height: 1.7;
+    font-size: 1.0625rem;
+    line-height: 1.75;
   }
 }
 

@@ -88,16 +88,16 @@ export default function NewChartPage() {
 
   return (
     <div className="min-h-screen single-container pb-8">
-      {/* 顶部背景 - 紧凑设计 */}
+      {/* 顶部背景 */}
       <div className="relative">
-        <div className="h-20 bg-gradient-to-b from-rose-100/50 to-transparent" />
-        <div className="absolute top-4 left-0 right-0 flex justify-center">
-          <div className="text-3xl">🌟</div>
+        <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        <div className="absolute top-8 left-0 right-0 flex justify-center">
+          <div className="text-4xl">🌟</div>
         </div>
       </div>
 
       {/* 主内容 - 单卡片 */}
-      <div className="relative -mt-10">
+      <div className="relative -mt-16">
         <div className="single-card">
           {/* 标题栏 */}
           <div className="single-section">

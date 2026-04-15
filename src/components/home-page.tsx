@@ -234,7 +234,7 @@ export function HomePage({ onStartCalculate, onViewExisting, savedChart }: HomeP
                 color: '#78350f', 
                 fontFamily: '"Noto Serif SC", serif'
               }}>
-              命理百科
+              命理学院
             </span>
           </button>
           

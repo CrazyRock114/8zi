@@ -80,19 +80,19 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen single-container pb-8">
-      {/* 顶部背景 - 紧凑设计 */}
+      {/* 顶部背景 */}
       <div className="relative">
-        <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
-        <div className="absolute top-6 left-0 right-0 flex justify-center">
+        <div className="h-48 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        <div className="absolute top-12 left-0 right-0 flex justify-center">
           <div className="text-center">
-            <div className="text-4xl mb-2">🌟</div>
-            <h1 className="text-lg font-medium" style={{ color: '#3d3429' }}>命遇</h1>
+            <div className="text-5xl mb-2">🌟</div>
+            <h1 className="text-xl font-medium" style={{ color: '#3d3429' }}>命遇</h1>
           </div>
         </div>
       </div>
 
       {/* 主内容 - 单卡片 */}
-      <div className="relative -mt-16">
+      <div className="relative -mt-24">
         <div className="single-card">
           {/* Tab 切换 */}
           <div className="single-section">

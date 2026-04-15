@@ -192,11 +192,11 @@ export default function AcademyPage() {
       <div className="min-h-screen single-container pb-8">
         {/* 顶部背景 */}
         <div className="relative">
-          <div className="h-16 bg-gradient-to-b from-rose-100/50 to-transparent" />
+          <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
         </div>
 
         {/* 主内容 - 单卡片 */}
-        <div className="relative -mt-8">
+        <div className="relative -mt-20">
           <div className="single-card">
             {/* 标题栏 */}
             <div className="single-section">
@@ -291,25 +291,19 @@ export default function AcademyPage() {
 
   return (
     <div className="min-h-screen single-container pb-8">
-      {/* 顶部背景 - 紧凑设计 */}
+      {/* 顶部背景 */}
       <div className="relative">
-        <div className="h-20 bg-gradient-to-b from-rose-100/50 to-transparent" />
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pt-4">
-          <Link href="/" className="p-2 rounded-xl hover:bg-white/50 transition-colors" style={{ background: 'rgba(255,255,255,0.5)' }}>
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </Link>
+        <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 flex justify-center pt-6">
           <div className="text-center">
-            <div className="text-2xl">📚</div>
-            <h1 className="text-sm font-medium" style={{ color: '#3d3429' }}>命理百科</h1>
+            <div className="text-3xl mb-1">📚</div>
+            <h1 className="text-lg font-medium" style={{ color: '#3d3429' }}>命理百科</h1>
           </div>
-          <div className="w-10" />
         </div>
       </div>
 
       {/* 主内容 - 单卡片 */}
-      <div className="relative -mt-12">
+      <div className="relative -mt-16">
         <div className="single-card">
           {/* 说明 */}
           <div className="single-section">

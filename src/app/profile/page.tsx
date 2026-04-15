@@ -154,15 +154,15 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen single-container pb-20">
-      {/* 顶部背景 - 紧凑设计 */}
+      {/* 顶部背景 */}
       <div className="relative">
-        <div className="h-24 bg-gradient-to-b from-rose-100/50 to-transparent" />
-        <div className="absolute top-0 left-0 right-0 h-16 opacity-30"
+        <div className="h-48 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-32 opacity-30"
           style={{ background: 'radial-gradient(ellipse at center top, rgba(253, 186, 116, 0.4) 0%, transparent 70%)' }} />
       </div>
 
       {/* 主内容 - 单卡片 */}
-      <div className="relative -mt-16">
+      <div className="relative -mt-32">
         <div className="single-card">
           {/* 用户信息区 */}
           <div className="single-section">

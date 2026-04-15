@@ -164,13 +164,13 @@ export default function EditChartPage() {
 
   return (
     <div className="min-h-screen single-container pb-8">
-      {/* 顶部背景 - 紧凑设计 */}
+      {/* 顶部背景 */}
       <div className="relative">
-        <div className="h-20 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
       </div>
 
       {/* 主内容 - 单卡片 */}
-      <div className="relative -mt-12">
+      <div className="relative -mt-20">
         <div className="single-card">
           {/* 标题栏 */}
           <div className="single-section">

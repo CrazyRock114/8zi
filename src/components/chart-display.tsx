@@ -116,11 +116,11 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
         </div>
       )}
 
-      {/* 主内容 - 增加左右边距 */}
-      <main className="px-5 py-6 space-y-5">
+      {/* 主内容 - 卡片有全局padding，只需顶部间距 */}
+      <main className="pt-6 space-y-5">
         {/* 四柱命盘 */}
         <div 
-          className="glass-card-dark p-5 animate-fade-in-up"
+          className="glass-card-dark animate-fade-in-up"
         >
           <div className="text-center mb-5">
             <div className="text-sm mb-2" style={{ color: 'rgba(255,255,255,0.5)' }}>四柱八字</div>
@@ -182,7 +182,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
 
         {/* 五行分布 */}
         <div 
-          className="glass-card p-5 animate-fade-in-up"
+          className="glass-card animate-fade-in-up"
           style={{ animationDelay: '0.1s' }}
         >
           <div className="flex items-center justify-between mb-4">
@@ -218,7 +218,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
 
         {/* 性格分析 */}
         <div 
-          className="glass-card p-5 animate-fade-in-up"
+          className="glass-card animate-fade-in-up"
           style={{ animationDelay: '0.2s' }}
         >
           <div className="flex items-center gap-2 mb-4">
@@ -241,7 +241,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
 
         {/* 神煞 */}
         {chart.shenshas.length > 0 && (
-          <div className="glass-card p-5 animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
+          <div className="glass-card animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
             <div className="flex items-center gap-2 mb-4">
               <span className="text-xl">✨</span>
               <span className="text-sm font-medium" style={{ color: '#2d2a26' }}>命带神煞</span>
@@ -259,7 +259,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
         {/* AI命理师入口 */}
         <Link 
           href="/ai"
-          className="block glass-card p-5 card-hover animate-fade-in-up"
+          className="block glass-card card-hover animate-fade-in-up"
           style={{ animationDelay: '0.3s' }}
         >
           <div className="flex items-center justify-between">
@@ -283,7 +283,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
 
         {/* 付费解锁区 */}
         {!showFullAnalysis && (
-          <div className="glass-card p-5 text-center animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+          <div className="glass-card text-center animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
             <div className="text-2xl mb-2">🔮</div>
             <h3 className="text-base font-medium mb-2 gradient-text">深入解读</h3>
             <p className="text-sm mb-4" style={{ color: '#8b8578' }}>
@@ -309,7 +309,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
               { icon: '💰', title: '财富篇', color: 'tag-gold', content: '财星为壬水落于时支，暗示财运与晚年积累有关。偏财运势较好，可尝试稳健投资。土为财库，宜在本地发展，忌盲目向外扩张。35-40岁是财富快速增长期。', tips: ['理财特点：宜稳不宜激进', '财富高峰：35-40岁'] },
               { icon: '❤️', title: '情感篇', color: 'tag-blush', content: '配偶宫为辰，与日主比和，感情稳定。木火旺相之年姻缘运佳。单身的你宜把握春夏之交，已婚者需注意沟通。理想伴侣为木、火命人，桃花方位在正北、正东方。', tips: ['理想伴侣：木、火命人为佳', '桃花方位：正北、正东'] }
             ].map((item, i) => (
-              <div key={i} className="glass-card p-5">
+              <div key={i} className="glass-card">
                 <h3 className="text-base font-medium mb-3 flex items-center gap-2" style={{ color: '#c41e3a' }}>
                   <span>{item.icon}</span> {item.title}
                 </h3>

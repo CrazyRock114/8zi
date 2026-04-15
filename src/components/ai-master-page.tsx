@@ -157,7 +157,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
     <div className="min-h-screen flex flex-col mystical-bg relative">
       {/* 顶部导航 */}
       <header 
-        className="sticky top-0 z-50 px-4 py-3 glass-card mx-4 mt-4 rounded-2xl"
+        className="sticky top-0 z-50 glass-card mx-4 mt-4"
       >
         <div className="flex items-center">
           <button onClick={onBack} className="p-2 -ml-2 rounded-xl hover:bg-white/50 transition-colors">
@@ -187,7 +187,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
         /* 对话界面 */
         <div className="flex-1 flex flex-col relative">
           {/* 命理师信息栏 */}
-          <div className="mx-5 mt-4 glass-card p-4 rounded-2xl">
+          <div className="mx-5 mt-4 glass-card">
             <div className="flex items-center gap-3">
               <div className="relative flex-shrink-0">
                 <img
@@ -299,7 +299,7 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
           )}
 
           {/* 输入框 */}
-          <div className="px-5 py-4 glass-card mx-5 mb-4 rounded-2xl">
+          <div className="px-5 mb-4 glass-card">
             <div className="flex gap-3">
               <input
                 ref={inputRef}

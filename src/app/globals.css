@@ -1,7 +1,84 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* 中国风主题配置 */
 @custom-variant dark (&:is(.dark *));
+
+/* 中国风配色方案 */
+:root {
+  /* 主色调 - 玄黑与朱砂 */
+  --xuan-black: #0a0a0f;
+  --cinnabar: #c41e3a;
+  --gold: #d4af37;
+  --gold-light: #f0d78c;
+  
+  /* 背景色 - 宣纸质感 */
+  --paper: #f5f0e6;
+  --paper-dark: #e8e0d0;
+  
+  /* 深色背景 */
+  --background: var(--xuan-black);
+  --foreground: #e8e0d0;
+  
+  /* 卡片和界面 */
+  --card: rgba(20, 20, 30, 0.8);
+  --card-foreground: #e8e0d0;
+  --popover: rgba(15, 15, 25, 0.95);
+  --popover-foreground: #e8e0d0;
+  
+  /* 主色 - 朱砂红 */
+  --primary: var(--cinnabar);
+  --primary-foreground: #fff;
+  
+  /* 次要色 - 玄墨 */
+  --secondary: #1a1a2e;
+  --secondary-foreground: #d4af37;
+  
+  /* 强调色 - 金色 */
+  --accent: var(--gold);
+  --accent-foreground: var(--xuan-black);
+  
+  /* 功能色 */
+  --muted: rgba(212, 175, 55, 0.1);
+  --muted-foreground: #a89f8a;
+  --destructive: #8b0000;
+  
+  /* 边框与控件 */
+  --border: rgba(212, 175, 55, 0.2);
+  --input: rgba(212, 175, 55, 0.15);
+  --ring: var(--gold);
+  
+  /* 图表色 */
+  --chart-1: var(--cinnabar);
+  --chart-2: var(--gold);
+  --chart-3: #4a7c59;
+  --chart-4: #5d4e6d;
+  --chart-5: #2c5f7c;
+  
+  /* 圆角 - 柔和 */
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: var(--xuan-black);
+  --foreground: #e8e0d0;
+  --card: rgba(20, 20, 30, 0.9);
+  --card-foreground: #e8e0d0;
+  --popover: rgba(10, 10, 15, 0.95);
+  --popover-foreground: #e8e0d0;
+}
+
+/* 轻量模式 */
+.light {
+  --background: var(--paper);
+  --foreground: #1a1a2e;
+  --card: rgba(255, 255, 255, 0.9);
+  --card-foreground: #1a1a2e;
+  --popover: rgba(255, 255, 255, 0.95);
+  --popover-foreground: #1a1a2e;
+  --border: rgba(26, 26, 46, 0.15);
+  --muted-foreground: #6b6b6b;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -42,96 +119,142 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
-  --font-sans:
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif,
-    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-    'Courier New', monospace;
-  --font-serif:
-    'Noto Serif SC', 'Songti SC', 'SimSun', ui-serif, Georgia, Cambria,
-    'Times New Roman', Times, serif;
+  
+  /* 字体配置 */
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Songti SC', 'SimSun', ui-monospace, monospace;
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+/* 基础样式 */
+* {
+  @apply border-border;
 }
 
 body {
-  @apply font-sans;
+  @apply bg-background text-foreground antialiased;
+  font-family: var(--font-sans);
+}
+
+/* 中国风装饰样式 */
+.decorative-pattern {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(212, 175, 55, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(196, 30, 58, 0.03) 0%, transparent 50%);
+}
+
+/* 金色边框装饰 */
+.golden-border {
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+}
+
+/* 朱砂按钮效果 */
+.cinnabar-glow {
+  background: linear-gradient(135deg, var(--cinnabar) 0%, #a01830 100%);
+  box-shadow: 0 4px 15px rgba(196, 30, 58, 0.4);
+  transition: all 0.3s ease;
+}
+
+.cinnabar-glow:hover {
+  box-shadow: 0 6px 25px rgba(196, 30, 58, 0.6);
+  transform: translateY(-2px);
+}
+
+/* 玻璃拟态效果 */
+.glass-mystic {
+  background: rgba(10, 10, 15, 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+/* 宣纸纹理背景 */
+.paper-texture {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-blend-mode: soft-light;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 10, 15, 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.5);
+}
+
+/* 动画效果 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.3) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* 打字机效果 */
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink {
+  50% { border-color: transparent; }
+}
+
+.typewriter {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--gold);
+  animation: typewriter 3s steps(40) forwards, blink 0.75s step-end infinite;
 }

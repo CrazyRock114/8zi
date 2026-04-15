@@ -1,35 +1,197 @@
-import type { Metadata } from 'next';
-import Image from 'next/image';
+'use client';
 
-export const metadata: Metadata = {
-  title: '扣子编程 - AI 开发伙伴',
-  description: '扣子编程，你的 AI 开发伙伴已就位',
-};
+import { useState, useEffect } from 'react';
+import { SplashScreen } from '@/components/splash-screen';
+import { HomePage } from '@/components/home-page';
+import { BirthInputPage, type BirthData } from '@/components/birth-input-page';
+import { ChartDisplay } from '@/components/chart-display';
+import { AIMasterPage } from '@/components/ai-master-page';
+import { type BaziChart } from '@/lib/bazi';
+
+type Page = 'splash' | 'home' | 'input' | 'chart' | 'ai';
+
+interface Analysis {
+  personality: string;
+  strengths: string[];
+  weaknesses: string[];
+  suitableCareers: string[];
+  advice: string;
+}
 
 export default function Home() {
+  const [currentPage, setCurrentPage] = useState<Page>('splash');
+  const [isCalculating, setIsCalculating] = useState(false);
+  const [chartData, setChartData] = useState<BaziChart | null>(null);
+  const [analysisData, setAnalysisData] = useState<Analysis | null>(null);
+
+  const handleSplashComplete = () => {
+    setCurrentPage('home');
+  };
+
+  const handleStartCalculate = () => {
+    setCurrentPage('input');
+  };
+
+  const handleViewExisting = () => {
+    // 模拟已有命盘数据
+    // 实际项目中应该从本地存储或API获取
+    if (chartData) {
+      setCurrentPage('chart');
+    }
+  };
+
+  const handleBirthSubmit = async (data: BirthData) => {
+    setIsCalculating(true);
+    
+    try {
+      const response = await fetch('/api/bazi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        setChartData(result.data.chart);
+        setAnalysisData(result.data.analysis);
+        setCurrentPage('chart');
+      } else {
+        console.error('Calculation failed:', result.error);
+        // 演示模式下使用模拟数据
+        setChartData(createDemoChart());
+        setAnalysisData(createDemoAnalysis());
+        setCurrentPage('chart');
+      }
+    } catch (error) {
+      console.error('API error:', error);
+      // 使用演示数据
+      setChartData(createDemoChart());
+      setAnalysisData(createDemoAnalysis());
+      setCurrentPage('chart');
+    } finally {
+      setIsCalculating(false);
+    }
+  };
+
+  const handleBack = () => {
+    setCurrentPage('home');
+  };
+
+  const handleUnlockFull = () => {
+    // 模拟解锁付费内容
+    alert('功能开发中，敬请期待！');
+  };
+
+  const handleShare = () => {
+    // 模拟分享
+    alert('分享功能开发中！');
+  };
+
   return (
-    <div className="flex h-full items-center justify-center bg-background text-foreground transition-colors duration-300 dark:bg-background dark:text-foreground overflow-hidden min-h-screen">
-      {/* 主容器 */}
-      <main className="flex w-full h-full max-w-3xl flex-col items-center justify-center px-16 py-32 sm:items-center">
-        <div className="flex flex-col items-center justify-between gap-4">
-           <Image
-            src="https://lf-coze-web-cdn.coze.cn/obj/eden-cn/lm-lgvj/ljhwZthlaukjlkulzlp/coze-coding/icon/coze-coding.gif"
-            alt="扣子编程 Logo"
-            width={156}
-            height={130}
-          />
-          <div>
-            <div className="flex flex-col items-center gap-2 text-center sm:items-center sm:text-center">
-              <h1 className="max-w-xl text-base font-semibold leading-tight tracking-tight text-foreground dark:text-foreground">
-                应用开发中
-              </h1>
-              <p className="max-w-2xl text-sm leading-8 text-muted-foreground dark:text-muted-foreground">
-                请稍后，页面即将呈现
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
+    <div className="min-h-screen">
+      {currentPage === 'splash' && (
+        <SplashScreen onComplete={handleSplashComplete} />
+      )}
+      
+      {currentPage === 'home' && (
+        <HomePage 
+          onStartCalculate={handleStartCalculate}
+          onViewExisting={chartData ? handleViewExisting : () => {}}
+        />
+      )}
+      
+      {currentPage === 'input' && (
+        <BirthInputPage
+          onBack={handleBack}
+          onSubmit={handleBirthSubmit}
+          isLoading={isCalculating}
+        />
+      )}
+      
+      {currentPage === 'chart' && chartData && analysisData && (
+        <ChartDisplay
+          chart={chartData}
+          analysis={analysisData}
+          onBack={handleBack}
+          onShare={handleShare}
+          onUnlockFull={handleUnlockFull}
+        />
+      )}
+      
+      {currentPage === 'ai' && (
+        <AIMasterPage
+          onBack={handleBack}
+          chartData={chartData ? {
+            yearPillar: chartData.yearPillar,
+            monthPillar: chartData.monthPillar,
+            dayPillar: chartData.dayPillar,
+            hourPillar: chartData.hourPillar,
+            fiveElements: chartData.fiveElements,
+            tenGods: chartData.tenGods.year.concat(chartData.tenGods.month, chartData.tenGods.hour).filter(Boolean),
+            dayMasterStrength: chartData.dayMasterStrength,
+            mingGong: chartData.mingGong,
+            nayin: chartData.nayin,
+          } : undefined}
+        />
+      )}
     </div>
   );
+}
+
+// 演示数据生成器
+function createDemoChart(): BaziChart {
+  return {
+    yearPillar: '乙卯',
+    monthPillar: '丁巳',
+    dayPillar: '戊辰',
+    hourPillar: '壬子',
+    yearStem: '乙',
+    yearBranch: '卯',
+    monthStem: '丁',
+    monthBranch: '巳',
+    dayStem: '戊',
+    dayBranch: '辰',
+    hourStem: '壬',
+    hourBranch: '子',
+    nayin: '霹雳火',
+    fiveElements: {
+      '木': 3,
+      '火': 3,
+      '土': 2,
+      '金': 1,
+      '水': 3
+    },
+    tenGods: {
+      year: ['劫财'],
+      month: ['伤官'],
+      hour: ['偏印']
+    },
+    dayMasterStrength: '中和',
+    hiddenStems: {
+      year: ['乙', '丁', '甲'],
+      month: ['丙', '庚', '戊'],
+      day: ['戊', '乙', '癸'],
+      hour: ['壬', '甲']
+    },
+    shenshas: ['桃花', '驿马'],
+    mingGong: '丙子'
+  };
+}
+
+function createDemoAnalysis(): Analysis {
+  return {
+    personality: '你性格直爽，有进取心，做事果断，具有领导才能。务实稳重，善于积累和守成，适应能力强。',
+    strengths: [
+      '木气旺盛，自信心强',
+      '有文昌之运，学识渊博',
+      '事业心强，有管理能力'
+    ],
+    weaknesses: [
+      '水势偏旺，需注意情绪管理',
+      '有时过于固执'
+    ],
+    suitableCareers: ['教育培训', '企业管理', '金融投资'],
+    advice: '你的命局较为平衡，宜保持现状，稳中求进。多与他人合作，注意调理身体。'
+  };
 }

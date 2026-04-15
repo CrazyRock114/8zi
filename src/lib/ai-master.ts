@@ -157,13 +157,31 @@ const SYSTEM_PROMPTS: Record<string, string> = {
 回答控制在200字以内，大气而有智慧。`
 };
 
+// 命理师头像图片映射
+export const MASTER_IMAGES: Record<string, { fantasy: string; normal: string }> = {
+  ziping: { fantasy: '/master-ziqing-fantasy.jpeg', normal: '/master-ziqing.jpeg' },
+  lingxi: { fantasy: '/master-lingxi-fantasy.jpeg', normal: '/master-lingxi.jpeg' },
+  xuanji: { fantasy: '/master-xuanji-fantasy.jpeg', normal: '/master-xuanji.jpeg' },
+  yuxi: { fantasy: '/master-yuxi-fantasy.jpeg', normal: '/master-yuxi.png' },
+  xingchen: { fantasy: '/master-xingchen-fantasy.jpeg', normal: '/master-xingchen.png' },
+  tianming: { fantasy: '/master-tianming-fantasy.jpeg', normal: '/master-tianming.jpeg' },
+};
+
+// 命理师等级配置
+export const LEVEL_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
+  '免费': { label: '免费', color: '#7a6f5d', bg: 'rgba(122, 111, 93, 0.1)' },
+  '银卡会员': { label: '银卡', color: '#718096', bg: 'rgba(113, 128, 150, 0.1)' },
+  '金卡会员': { label: '金卡', color: '#b8860b', bg: 'rgba(184, 134, 11, 0.1)' },
+  'SVIP专属': { label: 'SVIP', color: '#9f1239', bg: 'rgba(155, 35, 53, 0.1)' },
+};
+
 // 命理师基础数据
 const MASTERS_BASE: Omit<Master, 'systemPrompt'>[] = [
   {
     id: 'ziping',
     name: '子平居士',
     title: '渊源于宋代子平术法',
-    description: '专精格局分析，学术严谨',
+    description: '专精格局分析，学术严谨。精通《渊海子平》《三命通会》等经典，善于从古籍中引经据典，为你指点命局迷津。',
     avatar: '📿',
     level: '免费',
     levelOrder: 1,
@@ -177,7 +195,7 @@ const MASTERS_BASE: Omit<Master, 'systemPrompt'>[] = [
     id: 'lingxi',
     name: '灵犀真人',
     title: '现代命理解读专家',
-    description: '通俗易懂，贴近生活',
+    description: '通俗易懂，贴近生活。温暖亲切的解读风格，善于用现代语言解释命理，给你可操作的实用建议。',
     avatar: '🔮',
     level: '银卡会员',
     levelOrder: 2,
@@ -191,7 +209,7 @@ const MASTERS_BASE: Omit<Master, 'systemPrompt'>[] = [
     id: 'xuanji',
     name: '玄机散人',
     title: '实战派命理高手',
-    description: '实战经验丰富，直击要害',
+    description: '实战经验丰富，直击要害。说话简洁犀利，善于抓住关键问题，给你明确的决策方向。',
     avatar: '⚔️',
     level: '金卡会员',
     levelOrder: 3,
@@ -205,7 +223,7 @@ const MASTERS_BASE: Omit<Master, 'systemPrompt'>[] = [
     id: 'yuxi',
     name: '玉兮仙子',
     title: '姻缘情感专家',
-    description: '洞察人心，情感指引',
+    description: '洞察人心，情感指引。温柔细腻的解读风格，专长于姻缘测算和情感分析，为你指点感情迷津。',
     avatar: '🌸',
     level: '银卡会员',
     levelOrder: 2,
@@ -219,7 +237,7 @@ const MASTERS_BASE: Omit<Master, 'systemPrompt'>[] = [
     id: 'xingchen',
     name: '星辰圣女',
     title: '星象命理宗师',
-    description: '星象解读，命运启示',
+    description: '星象解读，命运启示。神秘深远的智慧指引，擅长命运终极解读和灵魂层面的探索。',
     avatar: '✨',
     level: 'SVIP专属',
     levelOrder: 4,
@@ -233,7 +251,7 @@ const MASTERS_BASE: Omit<Master, 'systemPrompt'>[] = [
     id: 'tianming',
     name: '天命大师',
     title: '顶级命理宗师',
-    description: '终极智慧，人生指引',
+    description: '终极智慧，人生指引。大气磅礴的命理宗师，专注于人生大事和灵魂觉醒的深度解读。',
     avatar: '👑',
     level: 'SVIP专属',
     levelOrder: 4,

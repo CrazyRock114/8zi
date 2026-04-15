@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { type BaziChart } from '@/lib/bazi';
+import { MASTERS, MASTER_IMAGES, type Master } from '@/lib/ai-master';
+import MasterDialog from '@/components/master-dialog';
 
 interface ChartDisplayProps {
   chart: BaziChart;
@@ -18,10 +20,11 @@ interface ChartDisplayProps {
   onUnlockFull?: () => void;
 }
 
-export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayProps) {
+export function ChartDisplay({ chart, analysis, onBack }: ChartDisplayProps) {
   const [copied, setCopied] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const [selectedShensha, setSelectedShensha] = useState<string | null>(null);
+  const [selectedMaster, setSelectedMaster] = useState<Master | null>(null);
   const mainRef = useRef<HTMLDivElement>(null);
 
   // 神煞含义配置
@@ -98,7 +101,6 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
-    onShare?.();
   };
 
   return (
@@ -418,95 +420,146 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
           </div>
           
           {/* 免费命理师 */}
-          <Link 
-            href="/ai"
-            className="block p-3 rounded-xl transition-all mb-2"
+          <button 
+            onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'ziping')!)}
+            className="w-full p-3 rounded-xl transition-all mb-2 text-left"
             style={{ background: 'rgba(196, 30, 58, 0.06)' }}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg" style={{ background: 'rgba(196, 30, 58, 0.1)' }}>
-                👤
+              <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
+                <img 
+                  src={MASTER_IMAGES['ziping']?.fantasy} 
+                  alt="子平居士" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium" style={{ color: '#2d2a26' }}>子平居士</span>
                   <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(139, 133, 120, 0.1)', color: '#8b8578' }}>免费</span>
                 </div>
-                <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>格局判断、用神取用</div>
+                <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>格局判断、用神取用、命局分析</div>
               </div>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#8b8578">
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#8b8578">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </div>
-          </Link>
+          </button>
 
           {/* 银卡命理师 */}
           <div className="grid grid-cols-2 gap-2 mb-2">
-            <Link 
-              href="/ai"
-              className="block p-3 rounded-xl transition-all text-center"
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'lingxi')!)}
+              className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(212, 168, 75, 0.08)' }}
             >
-              <div className="text-xl mb-1">🧙</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['lingxi']?.fantasy} 
+                  alt="灵犀真人" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>灵犀真人</div>
-              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>日常咨询</div>
+              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>日常咨询、情感分析</div>
               <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(113, 128, 150, 0.1)', color: '#718096' }}>银卡</span>
-            </Link>
-            <Link 
-              href="/ai"
-              className="block p-3 rounded-xl transition-all text-center"
+            </button>
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'yuxi')!)}
+              className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(212, 168, 75, 0.08)' }}
             >
-              <div className="text-xl mb-1">🧝‍♀️</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['yuxi']?.fantasy} 
+                  alt="玉兮仙子" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>玉兮仙子</div>
-              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>姻缘测算</div>
+              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>姻缘测算、桃花运势</div>
               <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(113, 128, 150, 0.1)', color: '#718096' }}>银卡</span>
-            </Link>
+            </button>
           </div>
 
           {/* 高级会员 */}
           <div className="grid grid-cols-2 gap-2">
-            <Link 
-              href="/ai"
-              className="block p-3 rounded-xl transition-all text-center"
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'xuanji')!)}
+              className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(196, 30, 58, 0.06)' }}
             >
-              <div className="text-xl mb-1">🧝</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['xuanji']?.fantasy} 
+                  alt="玄机散人" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>玄机散人</div>
               <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>事业决策</div>
               <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(212, 168, 75, 0.15)', color: '#b8860b' }}>金卡</span>
-            </Link>
-            <Link 
-              href="/ai"
-              className="block p-3 rounded-xl transition-all text-center"
+            </button>
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'xingchen')!)}
+              className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(196, 30, 58, 0.06)' }}
             >
-              <div className="text-xl mb-1">✨</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['xingchen']?.fantasy} 
+                  alt="星辰圣女" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>星辰圣女</div>
               <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>命运启示</div>
               <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(196, 30, 58, 0.15)', color: '#c41e3a' }}>SVIP</span>
-            </Link>
+            </button>
           </div>
 
           <p className="text-xs text-center mt-3" style={{ color: '#8b8578' }}>
-            点击选择命理师，开始深度解读
+            点击头像，了解详情并开始对话
           </p>
         </div>
-      </main>
 
-      {/* 底部下滑提示浮标 - 滚动到底或向上滚动时隐藏 */}
-      <div 
-        className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
-          showScrollHint ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
-        }`}
-      >
-        <div className="glass-card px-5 py-3 rounded-full shadow-lg flex items-center gap-2">
-          <span className="text-sm" style={{ color: '#2d2a26' }}>继续下滑查看更多</span>
-          <svg className="w-4 h-4 animate-bounce" style={{ color: '#d4a84b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
+        {/* 命理师详情弹窗 */}
+        {selectedMaster && (
+          <MasterDialog 
+            master={selectedMaster} 
+            onClose={() => setSelectedMaster(null)} 
+          />
+        )}
+
+        {/* 底部下滑提示浮标 - 滚动到底或向上滚动时隐藏 */}
+        <div 
+          className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
+            showScrollHint ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+          }`}
+        >
+          <div className="glass-card px-5 py-3 rounded-full shadow-lg flex items-center gap-2">
+            <span className="text-sm" style={{ color: '#2d2a26' }}>继续下滑查看更多</span>
+            <svg className="w-4 h-4 animate-bounce" style={{ color: '#d4a84b' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

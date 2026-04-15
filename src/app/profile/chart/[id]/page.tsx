@@ -5,6 +5,9 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { isSupabaseConfigured, getSupabaseClient, mockCharts } from '@/lib/supabase';
 import { BaziChart, SHENSHA } from '@/lib/bazi';
+import { MASTERS, MASTER_IMAGES, LEVEL_CONFIG } from '@/lib/ai-master';
+import MasterDialog from '@/components/master-dialog';
+import { Master } from '@/lib/ai-master';
 
 interface UserChart {
   id: number;
@@ -64,6 +67,7 @@ export default function ChartDetailPage() {
   const [loading, setLoading] = useState(true);
   const [baziData, setBaziData] = useState<BaziChart | null>(null);
   const [selectedShensha, setSelectedShensha] = useState<string | null>(null);
+  const [selectedMaster, setSelectedMaster] = useState<Master | null>(null);
 
   const chartId = params?.id ? parseInt(params.id as string) : null;
 
@@ -414,25 +418,32 @@ export default function ChartDetailPage() {
         <div className="mb-3">
           <div className="text-xs mb-2" style={{ color: '#7a6f5d' }}>免费体验</div>
           <div className="grid grid-cols-1 gap-2">
-            <Link 
-              href={`/ai?chartId=${chart.id}&master=ziping`}
-              className="p-4 rounded-xl transition-all flex items-center gap-3"
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'ziping')!)}
+              className="p-3 rounded-xl transition-all flex items-center gap-3 text-left w-full"
               style={{ background: 'rgba(155, 35, 53, 0.06)' }}
             >
-              <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg" style={{ background: 'rgba(155, 35, 53, 0.1)' }}>
-                👤
+              <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
+                <img 
+                  src={MASTER_IMAGES['ziping']?.fantasy} 
+                  alt="子平居士" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium" style={{ color: '#3d3429' }}>子平居士</span>
                   <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(122, 111, 93, 0.1)', color: '#7a6f5d' }}>免费</span>
                 </div>
                 <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>格局判断、用神取用、命局分析</div>
               </div>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#7a6f5d">
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="#7a6f5d">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -440,24 +451,42 @@ export default function ChartDetailPage() {
         <div className="mb-3">
           <div className="text-xs mb-2" style={{ color: '#7a6f5d' }}>银卡会员</div>
           <div className="grid grid-cols-2 gap-2">
-            <Link 
-              href={`/ai?chartId=${chart.id}&master=lingxi`}
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'lingxi')!)}
               className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(184, 134, 11, 0.06)' }}
             >
-              <div className="text-xl mb-1">🧙</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['lingxi']?.fantasy} 
+                  alt="灵犀真人" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#3d3429' }}>灵犀真人</div>
               <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>日常咨询、情感分析</div>
-            </Link>
-            <Link 
-              href={`/ai?chartId=${chart.id}&master=yuxi`}
+            </button>
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'yuxi')!)}
               className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(184, 134, 11, 0.06)' }}
             >
-              <div className="text-xl mb-1">🧝‍♀️</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['yuxi']?.fantasy} 
+                  alt="玉兮仙子" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#3d3429' }}>玉兮仙子</div>
               <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>姻缘测算、桃花运势</div>
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -465,33 +494,60 @@ export default function ChartDetailPage() {
         <div>
           <div className="text-xs mb-2" style={{ color: '#7a6f5d' }}>高级会员</div>
           <div className="grid grid-cols-2 gap-2">
-            <Link 
-              href={`/ai?chartId=${chart.id}&master=xuanji`}
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'xuanji')!)}
               className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(155, 35, 53, 0.06)' }}
             >
-              <div className="text-xl mb-1">🧝</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['xuanji']?.fantasy} 
+                  alt="玄机散人" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#3d3429' }}>玄机散人</div>
               <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>事业决策</div>
               <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(184, 134, 11, 0.15)', color: '#b8860b' }}>金卡</span>
-            </Link>
-            <Link 
-              href={`/ai?chartId=${chart.id}&master=xingchen`}
+            </button>
+            <button 
+              onClick={() => setSelectedMaster(MASTERS.find(m => m.id === 'xingchen')!)}
               className="p-3 rounded-xl transition-all text-center"
               style={{ background: 'rgba(155, 35, 53, 0.06)' }}
             >
-              <div className="text-xl mb-1">✨</div>
+              <div className="w-14 h-14 mx-auto rounded-xl overflow-hidden mb-2">
+                <img 
+                  src={MASTER_IMAGES['xingchen']?.fantasy} 
+                  alt="星辰圣女" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/default-avatar.png';
+                  }}
+                />
+              </div>
               <div className="text-sm font-medium" style={{ color: '#3d3429' }}>星辰圣女</div>
               <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>命运启示</div>
               <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(155, 35, 53, 0.15)', color: '#9f1239' }}>SVIP</span>
-            </Link>
+            </button>
           </div>
         </div>
 
         <p className="text-xs text-center mt-4" style={{ color: '#a89f8a' }}>
-          点击命理师即可开始深度解读对话
+          点击命理师头像，了解详情并开始对话
         </p>
       </div>
+
+      {/* 命理师详情弹窗 */}
+      {selectedMaster && (
+        <MasterDialog 
+          master={selectedMaster} 
+          chartId={chart.id}
+          onClose={() => setSelectedMaster(null)} 
+        />
+      )}
 
       {/* 返回按钮 */}
       <div className="px-4">

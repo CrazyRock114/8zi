@@ -30,7 +30,6 @@ export default function NewChartPage() {
     setError('');
 
     try {
-      // 计算八字
       const response = await fetch('/api/bazi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -49,14 +48,12 @@ export default function NewChartPage() {
       const baziData = result.data.chart;
 
       if (isSupabaseConfigured) {
-        // 获取当前用户
         const { data: { user } } = await getSupabaseClient().auth.getUser();
         
         if (!user) {
           throw new Error('请先登录');
         }
 
-        // 创建新命盘
         const { data: newChart, error: insertError } = await getSupabaseClient()
           .from('user_charts')
           .insert({
@@ -76,10 +73,8 @@ export default function NewChartPage() {
 
         if (insertError) throw insertError;
 
-        // 跳转到新命盘详情页
         router.push(`/profile/chart/${newChart.id}`);
       } else {
-        // 演示模式：从 mockCharts 获取最大 id 然后 +1
         const mockId = Date.now();
         router.push(`/profile/chart/${mockId}`);
       }
@@ -92,45 +87,54 @@ export default function NewChartPage() {
   };
 
   return (
-    <div className="min-h-screen relative">
-      {/* 背景 */}
-      <div className="absolute inset-0 bg-gradient-to-b from-rose-50/80 via-amber-50/50 to-white" />
-      
-      {/* 光晕 */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[400px] h-[300px] rounded-full opacity-30 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(253, 186, 116, 0.5) 0%, rgba(253, 186, 116, 0) 70%)' }} />
-
-      {/* 顶部导航 */}
-      <header className="relative z-10 flex items-center justify-between px-5 py-4">
-        <Link href="/profile" className="p-2 -ml-2 rounded-xl hover:bg-white/50 transition-colors">
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </Link>
-        <h1 className="text-base font-medium" style={{ color: '#3d3429' }}>添加命盘</h1>
-        <div className="w-10" />
-      </header>
-
-      {/* 标题 */}
-      <div className="relative z-10 px-5 pt-4 pb-6">
-        <div className="text-center">
-          <div className="text-4xl mb-2">🌟</div>
-          <h2 className="text-lg font-light" style={{ color: '#3d3429' }}>为亲友测算</h2>
-          <p className="text-sm" style={{ color: '#7a6f5d' }}>添加亲友的命盘，探索更多命运</p>
+    <div className="min-h-screen single-container pb-8">
+      {/* 顶部背景 */}
+      <div className="relative">
+        <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        <div className="absolute top-8 left-0 right-0 flex justify-center">
+          <div className="text-4xl">🌟</div>
         </div>
       </div>
 
-      {/* 表单 */}
-      <main className="relative z-10 px-5 pb-8">
-        {error && (
-          <div className="mb-4 p-3 rounded-xl text-sm" style={{ background: 'rgba(220, 38, 38, 0.1)', color: '#dc2626' }}>
-            {error}
+      {/* 主内容 - 单卡片 */}
+      <div className="relative -mt-16">
+        <div className="single-card">
+          {/* 标题栏 */}
+          <div className="single-section">
+            <div className="flex items-center justify-between">
+              <Link href="/profile" className="p-2 -ml-2 rounded-xl hover:bg-gray-100/50 transition-colors">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </Link>
+              <h1 className="text-base font-medium" style={{ color: '#3d3429' }}>添加命盘</h1>
+              <div className="w-9" />
+            </div>
           </div>
-        )}
 
-        <div className="space-y-4">
+          <div className="single-divider" />
+
+          {/* 副标题 */}
+          <div className="single-section text-center">
+            <h2 className="text-base font-medium mb-1" style={{ color: '#3d3429' }}>为亲友测算</h2>
+            <p className="text-sm" style={{ color: '#7a6f5d' }}>添加亲友的命盘，探索更多命运</p>
+          </div>
+
+          <div className="single-divider" />
+
+          {error && (
+            <>
+              <div className="single-section">
+                <div className="p-3 rounded-xl text-sm" style={{ background: 'rgba(220, 38, 38, 0.08)', color: '#dc2626' }}>
+                  {error}
+                </div>
+              </div>
+              <div className="single-divider" />
+            </>
+          )}
+
           {/* 命盘名称 */}
-          <div className="glass-card p-4">
+          <div className="single-section">
             <label className="text-xs mb-2 block" style={{ color: '#7a6f5d' }}>命盘名称</label>
             <input
               type="text"
@@ -139,16 +143,18 @@ export default function NewChartPage() {
               placeholder="如：老公、妈妈、闺蜜"
               className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none"
               style={{ 
-                background: 'rgba(184, 134, 11, 0.05)',
-                border: '1px solid rgba(184, 134, 11, 0.15)',
+                background: 'rgba(184, 134, 11, 0.04)',
+                border: '1px solid rgba(184, 134, 11, 0.12)',
                 color: '#3d3429'
               }}
             />
             <p className="text-xs mt-2" style={{ color: '#a89f8a' }}>方便识别不同命盘</p>
           </div>
 
+          <div className="single-divider" />
+
           {/* 出生日期 */}
-          <div className="glass-card p-4">
+          <div className="single-section">
             <label className="text-xs mb-2 block" style={{ color: '#7a6f5d' }}>出生日期</label>
             <input
               type="date"
@@ -156,23 +162,25 @@ export default function NewChartPage() {
               onChange={(e) => setBirthDate(e.target.value)}
               className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none"
               style={{ 
-                background: 'rgba(184, 134, 11, 0.05)',
-                border: '1px solid rgba(184, 134, 11, 0.15)',
+                background: 'rgba(184, 134, 11, 0.04)',
+                border: '1px solid rgba(184, 134, 11, 0.12)',
                 color: '#3d3429'
               }}
             />
           </div>
 
+          <div className="single-divider" />
+
           {/* 出生时辰 */}
-          <div className="glass-card p-4">
+          <div className="single-section">
             <label className="text-xs mb-2 block" style={{ color: '#7a6f5d' }}>出生时辰</label>
             <select
               value={birthHour}
               onChange={(e) => setBirthHour(parseInt(e.target.value))}
               className="w-full px-4 py-3 rounded-xl text-sm focus:outline-none appearance-none"
               style={{ 
-                background: 'rgba(184, 134, 11, 0.05)',
-                border: '1px solid rgba(184, 134, 11, 0.15)',
+                background: 'rgba(184, 134, 11, 0.04)',
+                border: '1px solid rgba(184, 134, 11, 0.12)',
                 color: '#3d3429'
               }}
             >
@@ -185,8 +193,10 @@ export default function NewChartPage() {
             <p className="text-xs mt-2" style={{ color: '#a89f8a' }}>选择大致时辰即可，如不确定可选择中午12点</p>
           </div>
 
+          <div className="single-divider" />
+
           {/* 性别 */}
-          <div className="glass-card p-4">
+          <div className="single-section">
             <label className="text-xs mb-2 block" style={{ color: '#7a6f5d' }}>性别</label>
             <div className="flex gap-3">
               {['男', '女'].map((g) => (
@@ -195,9 +205,9 @@ export default function NewChartPage() {
                   onClick={() => setGender(g)}
                   className="flex-1 py-3 rounded-xl text-sm font-medium transition-all"
                   style={{
-                    background: gender === g ? 'rgba(155, 35, 53, 0.08)' : 'rgba(184, 134, 11, 0.05)',
+                    background: gender === g ? 'rgba(155, 35, 53, 0.08)' : 'rgba(184, 134, 11, 0.04)',
                     color: gender === g ? '#9f1239' : '#7a6f5d',
-                    border: gender === g ? '1px solid rgba(155, 35, 53, 0.2)' : '1px solid rgba(184, 134, 11, 0.15)',
+                    border: gender === g ? '1px solid rgba(155, 35, 53, 0.2)' : '1px solid rgba(184, 134, 11, 0.12)',
                   }}
                 >
                   {g === '男' ? '👨' : '👩'} {g}
@@ -205,22 +215,25 @@ export default function NewChartPage() {
               ))}
             </div>
           </div>
+
+          <div className="single-divider" />
+
+          {/* 提交按钮 */}
+          <div className="single-section">
+            <button
+              onClick={handleSubmit}
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl text-white font-medium transition-all disabled:opacity-50"
+              style={{ background: 'linear-gradient(135deg, #9f1239, #be123c)' }}
+            >
+              {loading ? '测算中...' : '立即测算'}
+            </button>
+            <p className="text-xs text-center mt-3" style={{ color: '#a89f8a' }}>
+              八字计算基于农历历法，精确到时辰
+            </p>
+          </div>
         </div>
-
-        {/* 提交按钮 */}
-        <button
-          onClick={handleSubmit}
-          disabled={loading}
-          className="w-full mt-6 py-3.5 rounded-xl text-white font-medium transition-all disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg, #9f1239, #be123c)' }}
-        >
-          {loading ? '测算中...' : '立即测算'}
-        </button>
-
-        <p className="text-xs text-center mt-4" style={{ color: '#a89f8a' }}>
-          八字计算基于农历历法，精确到时辰
-        </p>
-      </main>
+      </div>
     </div>
   );
 }

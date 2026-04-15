@@ -189,172 +189,186 @@ export default function AcademyPage() {
 
   if (selectedItem) {
     return (
-      <div className="min-h-screen relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-rose-50/80 via-amber-50/50 to-white" />
-        
-        <header className="relative z-10 flex items-center px-5 py-4">
-          <button 
-            onClick={() => setSelectedItem(null)}
-            className="p-2 -ml-2 rounded-xl hover:bg-white/50"
-          >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <h1 className="flex-1 text-center text-base font-medium" style={{ color: '#3d3429' }}>
-            {selectedItem.title}
-          </h1>
-          <div className="w-10" />
-        </header>
+      <div className="min-h-screen single-container pb-8">
+        {/* 顶部背景 */}
+        <div className="relative">
+          <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        </div>
 
-        <main className="relative z-10 px-5 py-4">
-          <div className="glass-card">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="text-3xl">{selectedItem.icon}</span>
-              <div>
+        {/* 主内容 - 单卡片 */}
+        <div className="relative -mt-20">
+          <div className="single-card">
+            {/* 标题栏 */}
+            <div className="single-section">
+              <div className="flex items-center justify-between">
+                <button 
+                  onClick={() => setSelectedItem(null)}
+                  className="p-2 -ml-2 rounded-xl hover:bg-gray-100/50 transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <h1 className="text-base font-medium" style={{ color: '#3d3429' }}>
+                  {selectedItem.title}
+                </h1>
+                <div className="w-9" />
+              </div>
+            </div>
+
+            <div className="single-divider" />
+
+            {/* 内容 */}
+            <div className="single-section">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="text-3xl">{selectedItem.icon}</span>
                 <span 
-                  className="text-xs px-2 py-0.5 rounded-full"
+                  className="text-xs px-2.5 py-1 rounded-full"
                   style={{ background: 'rgba(155, 35, 53, 0.08)', color: '#9f1239' }}
                 >
                   {selectedItem.category}
                 </span>
               </div>
-            </div>
-            
-            <div 
-              className="prose prose-sm"
-              style={{ color: '#3d3429', lineHeight: '1.9', fontSize: '0.9375rem' }}
-            >
-              {selectedItem.content.split('\n\n').map((paragraph, idx) => (
-                <p key={idx} className="mb-4" style={{ 
-                  textAlign: paragraph.startsWith('•') ? 'left' : 'justify'
-                }}>
-                  {paragraph.split('**').map((part, i) => 
-                    i % 2 === 1 ? <strong key={i}>{part}</strong> : part
-                  )}
-                </p>
-              ))}
-            </div>
-          </div>
-
-          {/* 相关推荐 */}
-          <div className="mt-5">
-            <h3 className="text-sm font-medium mb-3" style={{ color: '#3d3429' }}>相关阅读</h3>
-            <div className="space-y-3">
-              {knowledgeItems
-                .filter(item => item.id !== selectedItem.id && item.category === selectedItem.category)
-                .slice(0, 2)
-                .map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => setSelectedItem(item)}
-                    className="w-full glass-card p-4 text-left card-hover"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{item.icon}</span>
-                      <div>
-                        <div className="text-sm font-medium" style={{ color: '#3d3429' }}>{item.title}</div>
-                        <div className="text-xs" style={{ color: '#7a6f5d' }}>{item.summary}</div>
-                      </div>
-                    </div>
-                  </button>
+              
+              <div 
+                className="text-sm"
+                style={{ color: '#3d3429', lineHeight: '2' }}
+              >
+                {selectedItem.content.split('\n\n').map((paragraph, idx) => (
+                  <p key={idx} className="mb-4" style={{ 
+                    textAlign: paragraph.startsWith('•') || paragraph.startsWith('木') || paragraph.startsWith('相') ? 'left' : 'justify'
+                  }}>
+                    {paragraph.split('**').map((part, i) => 
+                      i % 2 === 1 ? <strong key={i} className="font-medium" style={{ color: '#9f1239' }}>{part}</strong> : part
+                    )}
+                  </p>
                 ))}
+              </div>
             </div>
-          </div>
 
-          {/* 返回首页 */}
-          <div className="mt-6 text-center">
-            <Link href="/" className="text-sm" style={{ color: '#9f1239' }}>
-              ← 返回首页
-            </Link>
+            {/* 相关推荐 */}
+            {knowledgeItems.filter(item => item.id !== selectedItem.id && item.category === selectedItem.category).length > 0 && (
+              <>
+                <div className="single-divider" />
+                <div className="single-section">
+                  <h3 className="text-sm font-medium mb-3" style={{ color: '#3d3429' }}>相关阅读</h3>
+                  <div className="space-y-3">
+                    {knowledgeItems
+                      .filter(item => item.id !== selectedItem.id && item.category === selectedItem.category)
+                      .slice(0, 2)
+                      .map(item => (
+                        <button
+                          key={item.id}
+                          onClick={() => setSelectedItem(item)}
+                          className="w-full p-4 rounded-xl text-left transition-all hover:bg-gray-50/50"
+                          style={{ background: 'rgba(184, 134, 11, 0.04)' }}
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="text-2xl">{item.icon}</span>
+                            <div>
+                              <div className="text-sm font-medium" style={{ color: '#3d3429' }}>{item.title}</div>
+                              <div className="text-xs" style={{ color: '#7a6f5d' }}>{item.summary}</div>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
-        </main>
+        </div>
+
+        {/* 返回链接 */}
+        <div className="relative px-4 mt-4 text-center">
+          <Link href="/" className="text-sm" style={{ color: '#9f1239' }}>
+            ← 返回首页
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen relative">
-      <div className="absolute inset-0 bg-gradient-to-b from-rose-50/80 via-amber-50/50 to-white" />
-      
-      <header className="relative z-10 flex items-center px-5 py-4">
-        <Link href="/" className="p-2 -ml-2 rounded-xl hover:bg-white/50">
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </Link>
-        <h1 className="flex-1 text-center text-lg font-medium" style={{ color: '#3d3429' }}>命理百科</h1>
-        <div className="w-10" />
-      </header>
-
-      <main className="relative z-10 px-5 py-4">
-        {/* 说明 */}
-        <div className="glass-card mb-5">
-          <p className="text-sm text-center" style={{ color: '#7a6f5d', lineHeight: '1.8' }}>
-            了解命理知识，帮助你更好地读懂自己的命盘
-          </p>
+    <div className="min-h-screen single-container pb-8">
+      {/* 顶部背景 */}
+      <div className="relative">
+        <div className="h-32 bg-gradient-to-b from-rose-100/50 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 flex justify-center pt-6">
+          <div className="text-center">
+            <div className="text-3xl mb-1">📚</div>
+            <h1 className="text-lg font-medium" style={{ color: '#3d3429' }}>命理百科</h1>
+          </div>
         </div>
+      </div>
 
-        {/* 分类筛选 */}
-        <div className="flex gap-2 mb-5 overflow-x-auto pb-2 -mx-1 px-1">
-          {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className="px-4 py-2 rounded-full text-sm whitespace-nowrap transition-all flex-shrink-0"
-              style={{
-                background: activeCategory === cat ? 'rgba(155, 35, 53, 0.08)' : 'rgba(255,255,255,0.6)',
-                color: activeCategory === cat ? '#9f1239' : '#7a6f5d',
-                border: activeCategory === cat ? '1px solid rgba(155, 35, 53, 0.15)' : '1px solid transparent',
-              }}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+      {/* 主内容 - 单卡片 */}
+      <div className="relative -mt-16">
+        <div className="single-card">
+          {/* 说明 */}
+          <div className="single-section">
+            <p className="text-sm text-center" style={{ color: '#7a6f5d', lineHeight: '1.8' }}>
+              了解命理知识，帮助你更好地读懂自己的命盘
+            </p>
+          </div>
 
-        {/* 文章列表 */}
-        <div className="space-y-4">
-          {filteredItems.map(item => (
-            <button
-              key={item.id}
-              onClick={() => setSelectedItem(item)}
-              className="w-full glass-card p-5 text-left card-hover"
-            >
-              <div className="flex items-start gap-4">
-                <span className="text-3xl flex-shrink-0">{item.icon}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-medium" style={{ color: '#3d3429' }}>{item.title}</span>
-                    <span 
-                      className="text-xs px-2 py-0.5 rounded-full"
-                      style={{ background: 'rgba(155, 35, 53, 0.06)', color: '#9f1239' }}
-                    >
-                      {item.category}
-                    </span>
-                  </div>
-                  <p className="text-sm" style={{ color: '#7a6f5d', lineHeight: '1.6' }}>
-                    {item.summary}
-                  </p>
-                  <div className="flex items-center gap-1 mt-2">
-                    <span style={{ color: '#9f1239' }}>阅读全文</span>
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#9f1239">
+          <div className="single-divider" />
+
+          {/* 分类筛选 */}
+          <div className="single-section">
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className="px-4 py-2 rounded-full text-sm whitespace-nowrap transition-all"
+                  style={{
+                    background: activeCategory === cat ? '#9f1239' : 'rgba(184, 134, 11, 0.08)',
+                    color: activeCategory === cat ? '#fff' : '#7a6f5d',
+                  }}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="single-divider" />
+
+          {/* 知识列表 */}
+          <div className="single-section">
+            <div className="space-y-3">
+              {filteredItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setSelectedItem(item)}
+                  className="w-full p-4 rounded-xl text-left transition-all hover:bg-gray-50/50"
+                  style={{ background: 'rgba(155, 35, 53, 0.03)' }}
+                >
+                  <div className="flex items-start gap-4">
+                    <span className="text-3xl">{item.icon}</span>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm font-medium" style={{ color: '#3d3429' }}>{item.title}</span>
+                        <span 
+                          className="text-xs px-2 py-0.5 rounded-full"
+                          style={{ background: 'rgba(184, 134, 11, 0.08)', color: '#b8860b' }}
+                        >
+                          {item.category}
+                        </span>
+                      </div>
+                      <p className="text-sm" style={{ color: '#7a6f5d' }}>{item.summary}</p>
+                    </div>
+                    <svg className="w-5 h-5 mt-1" fill="none" viewBox="0 0 24 24" stroke="#a89f8a">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </div>
-                </div>
-              </div>
-            </button>
-          ))}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-
-        {/* 底部提示 */}
-        <div className="mt-6 text-center">
-          <p className="text-xs" style={{ color: '#a89f8a' }}>
-            命理知识仅供参考，祝您命途顺遂
-          </p>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -63,17 +63,57 @@ body {
   }
 }
 
-/* 玻璃拟态卡片 */
-.glass-card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 168, 75, 0.12);
+/* 单卡片设计 - 方案3：整个页面用一个大的圆角卡片包裹 */
+.single-container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #faf6f0 0%, #f5f0eb 100%);
+  padding: 0;
+}
+
+.single-card {
+  background: rgba(255, 255, 255, 0.92);
   border-radius: 1.5rem;
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.06),
-    0 0 0 1px rgba(255, 255, 255, 0.5) inset;
-  padding: 1.25rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+  margin: 0 1rem 2rem 1rem;
+  overflow: hidden;
+}
+
+/* 卡片内部各区块 - 用间距分隔，无边框 */
+.single-section {
+  padding: 1.25rem 1.25rem;
+}
+
+/* 区块分隔线 */
+.single-divider {
+  height: 1px;
+  background: rgba(184, 134, 11, 0.08);
+  margin: 0 1.25rem;
+}
+
+/* 顶部区域不需要上圆角 */
+.single-card > .single-section:first-child {
+  border-radius: 1.5rem 1.5rem 0 0;
+}
+
+/* 底部区域保持下圆角 */
+.single-card > .single-section:last-child {
+  border-radius: 0 0 1.5rem 1.5rem;
+}
+
+/* 只有一个区块时保持全圆角 */
+.single-card > .single-section:only-child {
+  border-radius: 1.5rem;
+}
+
+/* 玻璃拟态卡片 - 仅用于需要浮起效果的元素 */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 168, 75, 0.1);
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  padding: 1rem;
 }
 
 .glass-card-dark {

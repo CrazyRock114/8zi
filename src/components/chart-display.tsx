@@ -15,12 +15,16 @@ interface ChartDisplayProps {
   };
   onBack: () => void;
   onShare?: () => void;
+  onUnlockFull?: () => void;
+  onStartChat?: () => void;
 }
 
-export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayProps) {
+export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull, onStartChat }: ChartDisplayProps) {
   const [showFullAnalysis, setShowFullAnalysis] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [showScrollHint, setShowScrollHint] = useState(true);
+  const [showScrollHint, setShowScrollHint] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const mainRef = useRef<HTMLDivElement>(null);
 
   const elementColors: Record<string, string> = {
     '木': '#5d7a64',
@@ -41,15 +45,19 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
   const fiveElements = chart.fiveElements;
   const maxCount = Math.max(...Object.values(fiveElements), 1);
 
+  // 滚动到顶部
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    // 显示下滑提示
     const timer = setTimeout(() => setShowScrollHint(true), 1000);
     return () => clearTimeout(timer);
   }, []);
 
+  // 监听滚动
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 100) {
+        setHasScrolled(true);
         setShowScrollHint(false);
       }
     };
@@ -71,30 +79,30 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
     <div 
       className="min-h-screen pb-32"
       style={{ background: 'linear-gradient(180deg, #faf6f0 0%, #f5ede3 100%)' }}
+      ref={mainRef}
     >
       {/* 顶部导航 */}
       <header 
-        className="sticky top-0 z-50 px-4 py-3 backdrop-blur-lg"
+        className="sticky top-0 z-50 px-6 py-4 flex items-center backdrop-blur-lg"
         style={{ 
           background: 'rgba(250, 246, 240, 0.95)',
           borderBottom: '1px solid rgba(184, 134, 11, 0.1)'
         }}
       >
-        <div className="max-w-2xl mx-auto flex items-center">
-          <button onClick={onBack} className="p-2 -ml-2 rounded-xl hover:bg-black/5">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <h1 className="flex-1 text-center text-lg font-medium" style={{ color: '#3d3429' }}>我的命盘</h1>
-          <button onClick={handleShare} className="p-2 -mr-2 rounded-xl hover:bg-black/5">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#b8860b">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-            </svg>
-          </button>
-        </div>
+        <button onClick={onBack} className="p-2 rounded-full hover:bg-black/5">
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h1 className="flex-1 text-center text-lg font-medium" style={{ color: '#3d3429' }}>我的命盘</h1>
+        <button onClick={handleShare} className="p-2 rounded-full hover:bg-black/5">
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#b8860b">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+        </button>
       </header>
 
+      {/* 复制成功提示 */}
       {copied && (
         <div 
           className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-sm"
@@ -104,7 +112,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
         </div>
       )}
 
-      <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+      <main className="px-6 py-6 space-y-6">
         {/* 四柱命盘 */}
         <div 
           className="rounded-2xl p-6 animate-fade-in-up"
@@ -129,15 +137,16 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
           {/* 命盘图示 */}
           <div className="relative flex justify-center mb-4">
             <div className="relative">
+              {/* 外圈 */}
               <div 
-                className="w-40 h-40 md:w-44 md:h-44 rounded-full flex items-center justify-center"
+                className="w-44 h-44 rounded-full flex items-center justify-center"
                 style={{ 
                   border: '2px solid rgba(184, 134, 11, 0.3)',
                   background: 'rgba(0, 0, 0, 0.2)'
                 }}
               >
                 <div 
-                  className="w-32 h-32 md:w-36 md:h-36 rounded-full flex items-center justify-center"
+                  className="w-36 h-36 rounded-full flex items-center justify-center"
                   style={{ border: '1px solid rgba(184, 134, 11, 0.2)' }}
                 >
                   <div className="text-center">
@@ -148,6 +157,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
                 </div>
               </div>
               
+              {/* 四角标注 */}
               <div className="absolute -top-1 left-1/2 -translate-x-1/2 text-center">
                 <div className="text-xs opacity-50">年柱</div>
                 <div className="text-lg" style={{ color: '#f0d78c' }}>{chart.yearStem}{chart.yearBranch}</div>
@@ -170,15 +180,11 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
 
         {/* 五行分布 */}
         <div 
-          className="rounded-2xl p-5 animate-fade-in-up"
-          style={{
-            background: 'rgba(255, 255, 255, 0.9)',
-            border: '1px solid rgba(184, 134, 11, 0.15)',
-            boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)'
-          }}
+          className="rounded-2xl p-6 animate-fade-in-up"
+          style={{ animationDelay: '0.1s' }}
         >
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm" style={{ color: '#3d3429' }}>五行分布</span>
+            <span className="text-sm" style={{ color: '#7a6f5d' }}>五行分布</span>
             <span 
               className="text-xs px-2 py-1 rounded-full"
               style={{ 
@@ -207,7 +213,8 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
                     className="h-full rounded-full"
                     style={{ 
                       width: `${(count / maxCount) * 100}%`,
-                      background: elementColors[element]
+                      background: elementColors[element],
+                      transition: 'width 0.5s ease-out'
                     }}
                   />
                 </div>
@@ -215,20 +222,25 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
               </div>
             ))}
           </div>
+          <div className="mt-4 text-center">
+            <span className="text-sm" style={{ color: '#7a6f5d' }}>命局强弱：</span>
+            <span className={`text-sm font-medium ${
+              chart.dayMasterStrength === '强' ? 'text-[#5d7a64]' : 
+              chart.dayMasterStrength === '弱' ? 'text-[#c41e3a]' : 'text-[#b8860b]'
+            }`}>
+              {chart.dayMasterStrength}
+            </span>
+          </div>
         </div>
 
         {/* 性格分析 */}
         <div 
-          className="rounded-2xl p-5 animate-fade-in-up"
-          style={{
-            background: 'rgba(255, 255, 255, 0.9)',
-            border: '1px solid rgba(184, 134, 11, 0.15)',
-            boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)'
-          }}
+          className="rounded-2xl p-6 animate-fade-in-up"
+          style={{ animationDelay: '0.2s' }}
         >
           <div className="flex items-center gap-2 mb-4">
             <span className="text-xl">🧘</span>
-            <span className="text-sm" style={{ color: '#3d3429' }}>性格特点</span>
+            <span className="text-sm" style={{ color: '#7a6f5d' }}>性格特点</span>
           </div>
           <p className="leading-relaxed" style={{ color: '#3d3429' }}>
             {analysis.personality}
@@ -254,16 +266,12 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
         {/* 神煞 */}
         {chart.shenshas.length > 0 && (
           <div 
-            className="rounded-2xl p-5 animate-fade-in-up"
-            style={{
-              background: 'rgba(255, 255, 255, 0.9)',
-              border: '1px solid rgba(184, 134, 11, 0.15)',
-              boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)'
-            }}
+            className="rounded-2xl p-6 animate-fade-in-up"
+            style={{ animationDelay: '0.25s' }}
           >
             <div className="flex items-center gap-2 mb-4">
               <span className="text-xl">✨</span>
-              <span className="text-sm" style={{ color: '#3d3429' }}>命带神煞</span>
+              <span className="text-sm" style={{ color: '#7a6f5d' }}>命带神煞</span>
             </div>
             <div className="flex flex-wrap gap-3">
               {chart.shenshas.map((shensha, i) => (
@@ -289,7 +297,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
           className="block rounded-2xl p-5 transition-all hover:scale-[1.01]"
           style={{ 
             background: 'rgba(255, 255, 255, 0.9)',
-            border: '1px solid rgba(184, 134, 11, 0.15)',
+            border: '1px solid rgba(184, 134, 11, 0.2)',
             boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)'
           }}
         >
@@ -299,7 +307,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
                 className="w-14 h-14 rounded-full flex items-center justify-center text-2xl"
                 style={{ background: 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)' }}
               >
-                💬
+                🔮
               </div>
               <div>
                 <h3 className="font-medium" style={{ color: '#3d3429' }}>向AI命理师提问</h3>
@@ -318,7 +326,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
             className="rounded-2xl p-6 text-center animate-fade-in-up"
             style={{ 
               background: 'rgba(255, 255, 255, 0.9)',
-              border: '1px solid rgba(184, 134, 11, 0.15)',
+              border: '1px solid rgba(184, 134, 11, 0.2)',
               boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)'
             }}
           >
@@ -328,7 +336,13 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
               解锁完整命盘分析，包含事业、情感、财富、大运详解
             </p>
             <button 
-              onClick={() => setShowFullAnalysis(true)}
+              onClick={() => {
+                if (onUnlockFull) {
+                  onUnlockFull();
+                } else {
+                  setShowFullAnalysis(true);
+                }
+              }}
               className="w-full cinnabar-glow text-white py-3 rounded-xl font-medium"
             >
               ¥29.9 解锁完整报告
@@ -339,7 +353,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
           </div>
         )}
 
-        {/* 完整分析 */}
+        {/* 完整分析（付费后） */}
         {showFullAnalysis && (
           <div className="space-y-4 animate-fade-in-up">
             {[
@@ -349,7 +363,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
             ].map((item, i) => (
               <div 
                 key={i}
-                className="rounded-2xl p-5"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'rgba(255, 255, 255, 0.9)',
                   border: '1px solid rgba(184, 134, 11, 0.15)'
@@ -375,26 +389,29 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
       </main>
 
       {/* 底部下滑提示浮标 */}
-      {showScrollHint && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 animate-bounce">
+      {showScrollHint && !hasScrolled && (
+        <div 
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 animate-bounce-in"
+        >
           <div 
-            className="px-5 py-3 rounded-full shadow-lg"
+            className="flex items-center gap-2 px-4 py-2 rounded-full shadow-lg"
             style={{ 
               background: 'rgba(26, 22, 18, 0.9)',
               backdropFilter: 'blur(10px)'
             }}
           >
             <span className="text-sm" style={{ color: '#d4a84b' }}>继续下滑查看更多解读</span>
-            <svg className="w-4 h-4 inline-block ml-2" fill="none" viewBox="0 0 24 24" stroke="#d4a84b">
+            <svg className="w-4 h-4 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="#d4a84b">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
             </svg>
           </div>
         </div>
       )}
 
+      {/* 底部提示 */}
       <div className="px-6 py-4 text-center">
         <p className="text-xs" style={{ color: '#a89f8a' }}>
-          本测算仅供娱乐参考
+          ⚠️ 本测算仅供娱乐参考，不构成决策依据
         </p>
       </div>
     </div>

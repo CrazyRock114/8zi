@@ -1,17 +1,19 @@
 /**
  * AI 命理师对话 API（流式）
+ * 使用 Deepseek 大模型
  */
 import { NextRequest } from 'next/server';
 import { MASTERS, getMasterById, type Master } from '@/lib/ai-master';
 
 export async function GET() {
-  return Response.json({ success: true, data: MASTERS });
+  const masters = MASTERS;
+  return Response.json({ success: true, data: masters });
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { model, messages, masterId, chartData } = body;
+    const { model, messages, stream, temperature, max_tokens, masterId, chartData } = body;
 
     // 获取命理师信息
     let master: Master | undefined;
@@ -20,7 +22,8 @@ export async function POST(request: NextRequest) {
     }
     
     if (!master) {
-      const systemMsg = messages?.find((m: { role: string }) => m.role === 'system');
+      // 尝试从消息中推断命理师
+      const systemMsg = messages.find((m: { role: string }) => m.role === 'system');
       const content = systemMsg?.content || '';
       
       if (content.includes('子平居士')) master = getMasterById('ziping');
@@ -56,16 +59,23 @@ export async function POST(request: NextRequest) {
     const apiKey = process.env.DEEPSEEK_API_KEY;
     
     if (!apiKey) {
+      // 如果没有API Key，返回演示响应
       return generateDemoResponse(masterName, chartData);
     }
 
-    // 构建消息
-    const systemPrompt = `${master?.systemPrompt || MASTERS[0].systemPrompt}\n\n命盘信息：${chartInfoStr}`;
+    // 构建带有系统提示的消息
+    const systemPrompt = `${master?.systemPrompt || MASTERS[0].systemPrompt}
+
+命盘信息：${chartInfoStr}
+
+请根据命盘信息，结合命理师的人设特点，给出专业、温暖、有帮助的解读。`;
+
     const allMessages = [
       { role: 'system', content: systemPrompt },
-      ...(messages || []).filter((m: { role: string }) => m.role !== 'system')
+      ...messages.filter((m: { role: string }) => m.role !== 'system')
     ];
 
+    // 构建Deepseek API请求
     const deepseekResponse = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: {
@@ -74,10 +84,13 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         model: model || 'deepseek-chat',
-        messages: allMessages,
-        stream: true,
-        temperature: 0.7,
-        max_tokens: 500,
+        messages: allMessages.map((m: { role: string; content: string }) => ({
+          role: m.role,
+          content: m.content,
+        })),
+        stream: stream !== false,
+        temperature: temperature || 0.7,
+        max_tokens: max_tokens || 500,
       }),
     });
 
@@ -86,136 +99,115 @@ export async function POST(request: NextRequest) {
       return generateDemoResponse(masterName, chartData);
     }
 
-    // 流式响应
-    if (deepseekResponse.body) {
+    // 如果是流式响应
+    if (stream !== false && deepseekResponse.body) {
       return new Response(deepseekResponse.body, {
         headers: {
-          'Content-Type': 'text/event-stream',
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Transfer-Encoding': 'chunked',
           'Cache-Control': 'no-cache',
-          'Connection': 'keep-alive',
         },
       });
     }
 
-    return generateDemoResponse(masterName, chartData);
+    // 非流式响应
+    const data = await deepseekResponse.json();
+    return Response.json({ success: true, data: data.choices?.[0]?.message?.content });
 
   } catch (error) {
     console.error('AI chat error:', error);
-    return generateDemoResponse('子平居士', null);
+    return new Response(
+      JSON.stringify({ error: 'AI对话服务暂时不可用' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
   }
 }
 
 /**
- * 生成演示响应
+ * 生成演示响应（当没有API Key时）
  */
 function generateDemoResponse(masterName: string, chartData?: any): Response {
-  const dayStem = chartData?.dayPillar?.charAt(0) || '戊';
-  
-  const demoResponses: Record<string, string[]> = {
-    '子平居士': [
-      `施主，贫道已详观命盘。
+  // 根据命理师生成不同风格的演示回复
+  const demoResponses: Record<string, { prefix: string; content: string }> = {
+    '子平居士': {
+      prefix: '善哉此问',
+      content: `施主，贫道已观你命盘详情。
 
-${chartData ? `${chartData.yearPillar}年 ${chartData.monthPillar}月 ${chartData.dayPillar}日 ${chartData.hourPillar}时` : '八字待完善'}，日主${dayStem}，命局${chartData?.dayMasterStrength || '待定'}。
+${chartData ? `年柱${chartData.yearPillar}、月柱${chartData.monthPillar}、日柱${chartData.dayPillar}、时柱${chartData.hourPillar}` : '八字信息待完善'}，此乃命局根基。
 
-依老道之见，此问当从五行生克论断。木火相生，土金相扶，方能化凶为吉。
+依老道之见，论命当先观日主旺衰，再论格局成败。你所问之事，需结合大运流年方能定论。
 
-施主若要细论，还需告知所问何事，方能对症下药。`,
-      `善哉此问。
+施主若还有疑问，尽管问来。`
+    },
+    '灵犀真人': {
+      prefix: '你好呀',
+      content: `看你八字挺有意思的！
 
-汝命带${chartData?.tenGods?.[0] || '劫财'}，此乃机缘之兆。近来运势平稳，若能把握时机，事半功倍。
+${chartData ? `${chartData.dayPillar}日主，${chartData.dayMasterStrength || '中和'}` : '命盘待完善'}，你是个很有想法的人呢！
 
-老道建议：多行善事，积累福报，命运自有转机。`
-    ],
-    '灵犀真人': [
-      `看你八字挺有意思的！
+最近运气不错，可以试试新事物~有什么具体想问的吗？事业、感情、财运都可以聊聊！`
+    },
+    '玄机散人': {
+      prefix: '吾观此局',
+      content: `关键点：近两年变动较多，要把握机会。
 
-${chartData ? `${chartData.dayPillar}日主，${chartData.dayMasterStrength || '中和偏旺'}` : '命盘待完善'}，你是个很有想法的人呢！
-
-最近运气不错哦，可以试试新事物~ 有什么具体想问的尽管说！`,
-      `嗯嗯，你问的问题我收到了~
-
-根据你的命盘来看，最近在人际方面会有好消息。单身的可能会有桃花，已婚的要多注意沟通。
-
-放轻松点，好运马上就来啦！`
-    ],
-    '玄机散人': [
-      `关键点：近两年变动较多，要把握机会。
-
-利：运势上升期，贵人运旺
+利：运势上升期
 弊：注意口舌是非
 
-你的命局结构不错，关键在于时机。想快速判断还是详细分析？`,
-      `吾观此局，关键在于一个字：变。
-
-变则通，通则久。你所问之事，正处于转折点。当断则断，不可犹豫。
-
-记住：风险与机遇并存，但你的命格足以驾驭。`
-    ],
-    '玉兮仙子': [
-      `仙子聆听你的心声~
+你的命局结构不错，关键在于时机。想快速判断还是详细分析？`
+    },
+    '玉兮仙子': {
+      prefix: '仙子聆听',
+      content: `缘分之事，最需耐心。
 
 看你命盘，姻缘宫${chartData?.mingGong || '待定'}，桃花运尚可。感情之事，急不得，也躲不过。
 
-近期若遇心仪之人，不妨主动一些。天赐良缘，往往就在一念之间。`,
-      `缘分天定~
-
-你的命盘显示，最近在人际关系方面会有新的发展。无论是友情还是爱情，都可能遇到特别的人。
-
-相信自己，跟着心走，答案就在不远处。`
-    ],
-    '星辰圣女': [
-      `星辰指引迷途~
+近期若遇心仪之人，不妨主动一些。天赐良缘，往往就在一念之间。`
+    },
+    '星辰圣女': {
+      prefix: '星辰指引',
+      content: `命运如星轨，有迹可循。
 
 你的命盘显示，近期将有重要转折。不必惊慌，这是成长的一部分。
 
-星辰告诉你：跟随内心的声音，答案就在不远处。人生的意义，不在于预知未来，而在于当下的每一个选择。`,
-      `星轨流转，命轮转启...
-
-我感应到你正处于一个重要的人生节点。过去的一切都在沉淀，未来正在向你招手。
-
-不要害怕改变，星辰会照亮你的道路。`
-    ],
-    '天命大师': [
-      `大哉此问，天命所归。
+星辰告诉你：跟随内心的声音，答案就在不远处。人生的意义，不在于预知未来，而在于当下的每一个选择。`
+    },
+    '天命大师': {
+      prefix: '天命所示',
+      content: `大哉此问。
 
 你这一生，注定不凡。命中有贵人相助，当善加把握。
 
-大运将至，静待时机...人生大事，当深思熟虑后再行。天命不可违，人事当自强。`,
-      `天机所示...
-
-观你命盘，气象不凡。近日所做之决定，或将影响往后数年。
-
-记住：顺天应人，方能趋吉避凶。有什么想问的，尽管道来。`
-    ]
+大运将至，静待时机...人生大事，当深思熟虑后再行。天命不可违，人事当自强。`
+    }
   };
 
-  const masterResponses = demoResponses[masterName] || demoResponses['子平居士'];
-  const selectedResponse = masterResponses[Math.floor(Math.random() * masterResponses.length)];
+  const demo = demoResponses[masterName] || demoResponses['子平居士'];
+  const fullResponse = `${demo.prefix}...\n\n${demo.content}`;
 
-  // 使用 SSE 格式返回流式响应
+  // 返回流式响应
   const encoder = new TextEncoder();
-  
   const stream = new ReadableStream({
-    async start(controller) {
-      // 逐字符发送，模拟打字机效果
-      for (let i = 0; i < selectedResponse.length; i++) {
-        const char = selectedResponse[i];
-        const chunk = `data: ${JSON.stringify({ choices: [{ delta: { content: char } }] })}\n\n`;
-        controller.enqueue(encoder.encode(chunk));
-        // 随机延迟，模拟真人打字
-        await new Promise(resolve => setTimeout(resolve, 20 + Math.random() * 30));
-      }
-      // 发送完成信号
-      controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-      controller.close();
+    start(controller) {
+      // 逐字输出，模拟打字机效果
+      let index = 0;
+      const interval = setInterval(() => {
+        if (index < fullResponse.length) {
+          controller.enqueue(encoder.encode(fullResponse[index]));
+          index++;
+        } else {
+          clearInterval(interval);
+          controller.close();
+        }
+      }, 25); // 25ms 一个字符
     }
   });
 
   return new Response(stream, {
     headers: {
-      'Content-Type': 'text/event-stream',
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Transfer-Encoding': 'chunked',
       'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive',
     },
   });
 }

@@ -1,160 +1,280 @@
-@import "https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap";
-@import "tailwindcss";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
-@theme {
-  --color-cinnabar: #c41e3a;
-  --color-gold: #d4a84b;
-  --color-paper: #faf8f5;
-  --color-ink: #2d2a26;
-  --color-mist: #8b8578;
-  --color-blush: #f8e8e8;
-  --color-lavender: #e8e0f0;
-  --color-sky: #e0f0f8;
-  --color-sage: #d8e8d8;
-  --radius-4xl: 2rem;
-  --radius-5xl: 2.5rem;
-}
+/* 中国风主题配置 - 温暖版 */
+@custom-variant dark (&:is(.dark *));
 
+/* 中国风配色方案 - 温暖典雅风格 */
 :root {
-  --cinnabar: #c41e3a;
-  --gold: #d4a84b;
-  --paper: #faf8f5;
-  --ink: #2d2a26;
-  --mist: #8b8578;
-  --blush: #f8e8e8;
-  --lavender: #e8e0f0;
-  --sky: #e0f0f8;
-  --sage: #d8e8d8;
+  /* 主色调 - 古典中国风 */
+  --cinnabar: #9b2335;           /* 朱砂红 - 经典中国色 */
+  --cinnabar-light: #c41e3a;     /* 朱砂亮色 */
+  --gold: #b8860b;               /* 暗金色 - 古铜质感 */
+  --gold-light: #d4a84b;         /* 亮金色 */
+  --gold-pale: #f0d78c;          /* 淡金色 */
+  
+  /* 背景色 - 温暖典雅 */
+  --paper: #faf6f0;              /* 宣纸白 - 温暖底色 */
+  --paper-dark: #f5ede3;         /* 淡宣纸色 */
+  --parchment: #f8f4eb;          /* 羊皮纸色 */
+  
+  /* 深色背景 */
+  --background: #1a1612;         /* 深褐黑色 - 温暖不压抑 */
+  --background-light: #2a2320;   /* 浅褐黑色 */
+  --foreground: #3d3429;         /* 深褐色文字 */
+  
+  /* 浅色模式 */
+  --light-bg: #faf6f0;
+  --light-fg: #3d3429;
+  
+  /* 卡片和界面 */
+  --card: rgba(250, 246, 240, 0.95);
+  --card-foreground: #3d3429;
+  --popover: rgba(255, 252, 245, 0.98);
+  --popover-foreground: #3d3429;
+  
+  /* 主色 - 朱砂红 */
+  --primary: var(--cinnabar);
+  --primary-foreground: #fff;
+  
+  /* 次要色 */
+  --secondary: #e8e0d4;
+  --secondary-foreground: var(--gold);
+  
+  /* 强调色 - 金色 */
+  --accent: var(--gold);
+  --accent-foreground: #fff;
+  
+  /* 功能色 */
+  --muted: rgba(184, 134, 11, 0.08);
+  --muted-foreground: #7a6f5d;
+  --destructive: #8b0000;
+  
+  /* 边框与控件 */
+  --border: rgba(184, 134, 11, 0.15);
+  --input: rgba(184, 134, 11, 0.1);
+  --ring: var(--gold);
+  
+  /* 图表色 */
+  --chart-1: var(--cinnabar);
+  --chart-2: var(--gold);
+  --chart-3: #5d7a64;
+  --chart-4: #6b5b7a;
+  --chart-5: #5a7a8a;
+  
+  /* 圆角 */
+  --radius: 0.875rem;
+  
+  /* 文字高亮 */
+  --text-highlight: rgba(184, 134, 11, 0.15);
 }
 
+/* 暗色模式 */
+.dark {
+  --background: #1a1612;
+  --foreground: #f5ede3;
+  --card: rgba(42, 35, 32, 0.95);
+  --card-foreground: #f5ede3;
+  --popover: rgba(26, 22, 18, 0.98);
+  --popover-foreground: #f5ede3;
+  --secondary: #2a2320;
+  --secondary-foreground: var(--gold-light);
+  --muted-foreground: #a89f8a;
+  --border: rgba(184, 134, 11, 0.25);
+  --input: rgba(184, 134, 11, 0.2);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  
+  /* 字体配置 */
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Songti SC', 'SimSun', ui-monospace, monospace;
+}
+
+/* 基础样式 */
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html {
-  scroll-behavior: smooth;
+  @apply border-border;
 }
 
 body {
-  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background: linear-gradient(180deg, var(--paper) 0%, #f5f0eb 50%, #efe8e0 100%);
-  color: var(--ink);
-  min-height: 100vh;
-  overflow-x: hidden;
+  @apply bg-background text-foreground antialiased;
+  font-family: var(--font-sans);
 }
 
-/* 仙气渐变背景 */
-.mystical-bg {
-  background: 
-    radial-gradient(ellipse at 20% 20%, rgba(200, 180, 255, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(255, 200, 220, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(212, 168, 75, 0.08) 0%, transparent 70%),
-    linear-gradient(180deg, var(--paper) 0%, #f8f4f0 100%);
+/* 背景纹理 - 中国传统宣纸 */
+.paper-texture {
+  background-color: var(--paper);
+  background-image: 
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-blend-mode: soft-light;
+  background-size: 200px 200px;
 }
 
-/* 玻璃拟态卡片 */
-.glass-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 168, 75, 0.15);
-  border-radius: 1.5rem;
+/* 深色背景纹理 */
+.dark-bg-texture {
+  background-color: var(--background);
+  background-image: 
+    radial-gradient(ellipse at 20% 20%, rgba(184, 134, 11, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(155, 35, 53, 0.05) 0%, transparent 50%);
+}
+
+/* 装饰性云纹背景 */
+.cloud-pattern {
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(184, 134, 11, 0.06) 0%, transparent 30%),
+    radial-gradient(circle at 90% 80%, rgba(155, 35, 53, 0.04) 0%, transparent 25%),
+    radial-gradient(circle at 50% 50%, rgba(184, 134, 11, 0.02) 0%, transparent 40%);
+}
+
+/* 金色渐变边框 */
+.golden-border {
+  border: 1px solid rgba(184, 134, 11, 0.3);
   box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.05),
-    0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    0 0 20px rgba(184, 134, 11, 0.08),
+    inset 0 0 30px rgba(184, 134, 11, 0.02);
 }
 
-.glass-card-dark {
-  background: rgba(45, 42, 38, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 168, 75, 0.2);
-  border-radius: 1.5rem;
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.2),
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-}
-
-/* 仙气发光按钮 */
+/* 朱砂按钮效果 */
 .cinnabar-glow {
-  background: linear-gradient(135deg, var(--cinnabar) 0%, #e85a6b 50%, var(--cinnabar) 100%);
-  background-size: 200% 200%;
-  animation: shimmer 3s ease infinite;
+  background: linear-gradient(135deg, var(--cinnabar) 0%, #7a1a28 100%);
   box-shadow: 
-    0 4px 15px rgba(196, 30, 58, 0.3),
-    0 0 30px rgba(196, 30, 58, 0.1);
+    0 4px 15px rgba(155, 35, 53, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
 }
 
 .cinnabar-glow:hover {
-  transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--cinnabar-light) 0%, var(--cinnabar) 100%);
   box-shadow: 
-    0 6px 20px rgba(196, 30, 58, 0.4),
-    0 0 40px rgba(196, 30, 58, 0.2);
+    0 6px 25px rgba(155, 35, 53, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
 }
 
-@keyframes shimmer {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
+/* 金色按钮 */
 .gold-button {
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
-  background-size: 200% 200%;
-  animation: shimmer 3s ease infinite;
-  color: white;
+  background: linear-gradient(135deg, var(--gold) 0%, #8a6508 100%);
   box-shadow: 
-    0 4px 15px rgba(212, 168, 75, 0.3),
-    0 0 30px rgba(212, 168, 75, 0.1);
+    0 4px 15px rgba(184, 134, 11, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: all 0.3s ease;
 }
 
 .gold-button:hover {
-  transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
   box-shadow: 
-    0 6px 20px rgba(212, 168, 75, 0.4),
-    0 0 40px rgba(212, 168, 75, 0.2);
+    0 6px 25px rgba(184, 134, 11, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
 }
 
-/* 仙气装饰光晕 */
-.aura-glow {
+/* 玻璃卡片效果 */
+.glass-card {
+  background: rgba(250, 246, 240, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(184, 134, 11, 0.12);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.dark .glass-card {
+  background: rgba(42, 35, 32, 0.85);
+  border: 1px solid rgba(184, 134, 11, 0.2);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(184, 134, 11, 0.05);
+}
+
+/* 中国风卡片 */
+.chinese-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.06);
   position: relative;
+  overflow: hidden;
 }
 
-.aura-glow::before {
+.chinese-card::before {
   content: '';
   position: absolute;
-  inset: -20px;
-  background: radial-gradient(circle, rgba(212, 168, 75, 0.2) 0%, transparent 70%);
-  filter: blur(20px);
-  z-index: -1;
-  animation: pulse-glow 4s ease-in-out infinite;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--cinnabar), var(--gold));
+  opacity: 0.6;
 }
 
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.05); }
+/* 文字高亮效果 */
+.text-highlight {
+  background: linear-gradient(120deg, var(--text-highlight) 0%, var(--text-highlight) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 40%;
+  background-position: 0 90%;
 }
 
-/* 浮动动画 */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-.float {
-  animation: float 3s ease-in-out infinite;
+::-webkit-scrollbar-track {
+  background: rgba(184, 134, 11, 0.05);
 }
 
-.float-delay-1 { animation-delay: 0.5s; }
-.float-delay-2 { animation-delay: 1s; }
-.float-delay-3 { animation-delay: 1.5s; }
+::-webkit-scrollbar-thumb {
+  background: rgba(184, 134, 11, 0.25);
+  border-radius: 3px;
+}
 
-/* 淡入上滑动画 */
-@keyframes fade-in-up {
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(184, 134, 11, 0.4);
+}
+
+/* 动画效果 */
+@keyframes fadeInUp {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -165,256 +285,120 @@ body {
   }
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.6s ease-out forwards;
-  opacity: 0;
-}
-
-/* 弹入动画 */
-@keyframes bounce-in {
+@keyframes shimmer {
   0% {
-    opacity: 0;
-    transform: scale(0.8) translateY(20px);
-  }
-  60% {
-    transform: scale(1.05) translateY(-5px);
+    background-position: -200% 0;
   }
   100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+    background-position: 200% 0;
   }
 }
 
-.animate-bounce-in {
-  animation: bounce-in 0.5s ease-out forwards;
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
-/* 闪烁动画 */
-@keyframes sparkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(184, 134, 11, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(184, 134, 11, 0.3);
+  }
 }
 
-.sparkle {
-  animation: sparkle 2s ease-in-out infinite;
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
 }
 
-/* 渐变文字 */
-.gradient-text {
-  background: linear-gradient(135deg, var(--cinnabar) 0%, var(--gold) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 134, 11, 0.3) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
 }
 
-/* 仙气边框 */
-.mystical-border {
-  position: relative;
+.animate-float {
+  animation: float 3s ease-in-out infinite;
 }
 
-.mystical-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 2px;
-  background: linear-gradient(135deg, rgba(212, 168, 75, 0.3), rgba(196, 30, 58, 0.3), rgba(212, 168, 75, 0.3));
-  background-size: 200% 200%;
-  animation: shimmer 4s ease infinite;
-  border-radius: inherit;
-  -webkit-mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* 柔和阴影 */
-.soft-shadow {
-  box-shadow: 
-    0 4px 20px rgba(0, 0, 0, 0.06),
-    0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+/* 打字机效果 */
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
 }
 
-/* 标签样式 */
-.tag-blush {
-  background: rgba(248, 232, 232, 0.8);
-  color: #c41e3a;
+@keyframes blink {
+  50% { border-color: transparent; }
 }
 
-.tag-lavender {
-  background: rgba(232, 224, 240, 0.8);
-  color: #7b5aa6;
-}
-
-.tag-sky {
-  background: rgba(224, 240, 248, 0.8);
-  color: #4a8ab0;
-}
-
-.tag-sage {
-  background: rgba(216, 232, 216, 0.8);
-  color: #5a8a5a;
-}
-
-.tag-gold {
-  background: rgba(212, 168, 75, 0.15);
-  color: #8a6508;
-}
-
-/* 输入框样式 */
-.input-mystical {
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(212, 168, 75, 0.2);
-  border-radius: 1rem;
-  padding: 0.875rem 1rem;
-  font-size: 1rem;
-  color: var(--ink);
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-.input-mystical:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(212, 168, 75, 0.15);
-  background: rgba(255, 255, 255, 0.8);
-}
-
-.input-mystical::placeholder {
-  color: var(--mist);
-}
-
-/* 卡片悬停效果 */
-.card-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 
-    0 12px 40px rgba(0, 0, 0, 0.1),
-    0 0 0 1px rgba(212, 168, 75, 0.2);
-}
-
-/* 头像光环 */
-.avatar-glow {
-  position: relative;
-}
-
-.avatar-glow::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  background: linear-gradient(135deg, var(--gold), var(--cinnabar));
-  border-radius: 50%;
-  z-index: -1;
-  opacity: 0.3;
-  filter: blur(8px);
-  animation: pulse-glow 3s ease-in-out infinite;
-}
-
-/* 进度条 */
-.progress-mystical {
-  background: rgba(212, 168, 75, 0.1);
-  border-radius: 999px;
+.typewriter {
   overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--gold);
+  animation: typewriter 3s steps(40) forwards, blink 0.75s step-end infinite;
 }
 
-.progress-mystical > div {
-  background: linear-gradient(90deg, var(--cinnabar), var(--gold));
-  border-radius: 999px;
-  transition: width 0.5s ease-out;
+/* 中国风分隔线 */
+.chinese-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--gold);
+  opacity: 0.5;
 }
 
-/* 滚动条美化 */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(212, 168, 75, 0.3);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 168, 75, 0.5);
-}
-
-/* 安全区适配 */
-.safe-area-top {
-  padding-top: env(safe-area-inset-top);
-}
-
-.safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-/* 响应式 */
-@media (max-width: 640px) {
-  .glass-card {
-    border-radius: 1.25rem;
-  }
-  
-  .glass-card-dark {
-    border-radius: 1.25rem;
-  }
+.chinese-divider::before,
+.chinese-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
 /* Logo样式 */
-.logo-glow {
-  filter: drop-shadow(0 0 20px rgba(212, 168, 75, 0.4));
+.app-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
-/* 闪烁星星 */
-@keyframes twinkle {
-  0%, 100% { opacity: 0.3; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
-
-.twinkle {
-  animation: twinkle 2s ease-in-out infinite;
-}
-
-/* 粒子效果容器 */
-.particles {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.particle {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: var(--gold);
+/* 命理师头像 */
+.master-avatar {
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
-  opacity: 0.3;
-  animation: float-particle 15s linear infinite;
+  border: 3px solid var(--gold);
+  box-shadow: 0 4px 15px rgba(184, 134, 11, 0.2);
+  object-fit: cover;
 }
 
-@keyframes float-particle {
-  0% {
-    transform: translateY(100vh) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.3;
-  }
-  90% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: translateY(-100vh) rotate(720deg);
-    opacity: 0;
-  }
+/* 命盘样式 */
+.chart-disc {
+  background: radial-gradient(circle, var(--card) 0%, transparent 70%);
+  border: 2px solid rgba(184, 134, 11, 0.2);
+  border-radius: 50%;
+  position: relative;
+}
+
+.chart-disc::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(184, 134, 11, 0.15);
+  border-radius: 50%;
 }

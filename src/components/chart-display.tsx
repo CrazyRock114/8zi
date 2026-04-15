@@ -20,14 +20,14 @@ interface ChartDisplayProps {
 
 export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }: ChartDisplayProps) {
   const [showFullAnalysis, setShowFullAnalysis] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'career' | 'love' | 'wealth'>('overview');
+  const [copied, setCopied] = useState(false);
 
   const elementColors: Record<string, string> = {
-    '木': 'text-green-500',
-    '火': 'text-red-500',
-    '土': 'text-yellow-600',
-    '金': 'text-gray-400',
-    '水': 'text-blue-500'
+    '木': '#5d7a64',
+    '火': '#c41e3a',
+    '土': '#b8860b',
+    '金': '#6b7a8a',
+    '水': '#5a7a8a'
   };
 
   const elementEmojis: Record<string, string> = {
@@ -41,96 +41,167 @@ export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }:
   const fiveElements = chart.fiveElements;
   const maxCount = Math.max(...Object.values(fiveElements), 1);
 
+  const handleShare = () => {
+    const shareText = `我的命盘：${chart.yearPillar} · ${chart.monthPillar} · ${chart.dayPillar} · ${chart.hourPillar}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+    onShare?.();
+  };
+
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-[#e8e0d0]">
+    <div 
+      className="min-h-screen pb-20"
+      style={{ background: 'linear-gradient(180deg, #faf6f0 0%, #f5ede3 100%)' }}
+    >
       {/* 顶部导航 */}
-      <header className="sticky top-0 z-50 glass-mystic px-6 py-4 flex items-center justify-between">
-        <button onClick={onBack} className="text-[#a89f8a] hover:text-[#d4af37] transition-colors">
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <header 
+        className="sticky top-0 z-50 px-6 py-4 flex items-center backdrop-blur-lg"
+        style={{ 
+          background: 'rgba(250, 246, 240, 0.95)',
+          borderBottom: '1px solid rgba(184, 134, 11, 0.1)'
+        }}
+      >
+        <button onClick={onBack} className="p-2 rounded-full hover:bg-black/5">
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <h1 className="text-lg font-medium">我的命盘</h1>
-        <button onClick={onShare} className="text-[#d4af37] hover:text-[#d4af37]/80 transition-colors">
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <h1 className="flex-1 text-center text-lg font-medium" style={{ color: '#3d3429' }}>我的命盘</h1>
+        <button onClick={handleShare} className="p-2 rounded-full hover:bg-black/5">
+          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="#b8860b">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
         </button>
       </header>
 
+      {/* 复制成功提示 */}
+      {copied && (
+        <div 
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-sm"
+          style={{ background: '#5d7a64', color: '#fff' }}
+        >
+          已复制到剪贴板
+        </div>
+      )}
+
       <main className="px-6 py-6 space-y-6">
         {/* 四柱命盘 */}
-        <div className="glass-mystic rounded-2xl p-6 animate-fade-in-up">
+        <div 
+          className="rounded-2xl p-6 animate-fade-in-up"
+          style={{
+            background: 'linear-gradient(135deg, rgba(26, 22, 18, 0.95) 0%, rgba(42, 35, 32, 0.95) 100%)',
+            color: '#f5ede3'
+          }}
+        >
           <div className="text-center mb-6">
-            <div className="text-sm text-[#a89f8a] mb-2">四柱八字</div>
-            <div className="text-2xl font-medium text-[#d4af37] tracking-widest">
+            <div className="text-sm mb-2 opacity-60">四柱八字</div>
+            <div 
+              className="text-2xl font-medium tracking-widest"
+              style={{ color: '#d4a84b' }}
+            >
               {chart.yearPillar} · {chart.monthPillar} · {chart.dayPillar} · {chart.hourPillar}
             </div>
-            <div className="text-sm text-[#a89f8a] mt-2">
+            <div className="text-sm mt-2 opacity-60">
               {chart.nayin} · {chart.mingGong}宫
             </div>
           </div>
 
           {/* 命盘图示 */}
-          <div className="relative">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                {/* 外圈 */}
-                <div className="w-48 h-48 rounded-full border border-[#d4af37]/30 flex items-center justify-center">
-                  <div className="w-36 h-36 rounded-full border border-[#d4af37]/20 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-sm text-[#a89f8a]">日主</div>
-                      <div className="text-3xl text-[#d4af37]">{chart.dayStem}</div>
-                      <div className="text-xs text-[#a89f8a] mt-1">{chart.dayBranch}时</div>
-                    </div>
+          <div className="relative flex justify-center mb-4">
+            <div className="relative">
+              {/* 外圈 */}
+              <div 
+                className="w-44 h-44 rounded-full flex items-center justify-center"
+                style={{ 
+                  border: '2px solid rgba(184, 134, 11, 0.3)',
+                  background: 'rgba(0, 0, 0, 0.2)'
+                }}
+              >
+                <div 
+                  className="w-36 h-36 rounded-full flex items-center justify-center"
+                  style={{ border: '1px solid rgba(184, 134, 11, 0.2)' }}
+                >
+                  <div className="text-center">
+                    <div className="text-xs opacity-60">日主</div>
+                    <div className="text-4xl" style={{ color: '#d4a84b' }}>{chart.dayStem}</div>
+                    <div className="text-xs opacity-60 mt-1">{chart.dayBranch}时</div>
                   </div>
                 </div>
-                
-                {/* 四角标注 */}
-                <div className="absolute -top-2 left-1/2 -translate-x-1/2 text-center">
-                  <div className="text-xs text-[#a89f8a]">年柱</div>
-                  <div className="text-lg text-[#d4af37]">{chart.yearStem}{chart.yearBranch}</div>
-                </div>
-                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-center">
-                  <div className="text-xs text-[#a89f8a]">时柱</div>
-                  <div className="text-lg text-[#d4af37]">{chart.hourStem}{chart.hourBranch}</div>
-                </div>
-                <div className="absolute top-1/2 -left-2 -translate-y-1/2 text-center">
-                  <div className="text-xs text-[#a89f8a]">月柱</div>
-                  <div className="text-lg text-[#d4af37]">{chart.monthStem}{chart.monthBranch}</div>
-                </div>
-                <div className="absolute top-1/2 -right-2 -translate-y-1/2 text-center">
-                  <div className="text-xs text-[#a89f8a]">十神</div>
-                  <div className="text-sm text-[#c41e3a]">{chart.tenGods.hour[0]}</div>
-                </div>
+              </div>
+              
+              {/* 四角标注 */}
+              <div className="absolute -top-1 left-1/2 -translate-x-1/2 text-center">
+                <div className="text-xs opacity-50">年柱</div>
+                <div className="text-lg" style={{ color: '#f0d78c' }}>{chart.yearStem}{chart.yearBranch}</div>
+              </div>
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-center">
+                <div className="text-xs opacity-50">时柱</div>
+                <div className="text-lg" style={{ color: '#f0d78c' }}>{chart.hourStem}{chart.hourBranch}</div>
+              </div>
+              <div className="absolute top-1/2 -left-1 -translate-y-1/2 text-center">
+                <div className="text-xs opacity-50">月柱</div>
+                <div className="text-lg" style={{ color: '#f0d78c' }}>{chart.monthStem}{chart.monthBranch}</div>
+              </div>
+              <div className="absolute top-1/2 -right-1 -translate-y-1/2 text-center">
+                <div className="text-xs opacity-50">十神</div>
+                <div className="text-sm" style={{ color: '#c41e3a' }}>{chart.tenGods.hour[0]}</div>
               </div>
             </div>
           </div>
         </div>
 
         {/* 五行分布 */}
-        <div className="glass-mystic rounded-2xl p-6 animate-fade-in-up delay-100">
-          <div className="text-sm text-[#a89f8a] mb-4">五行分布</div>
+        <div 
+          className="rounded-2xl p-6 animate-fade-in-up"
+          style={{ animationDelay: '0.1s' }}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-sm" style={{ color: '#7a6f5d' }}>五行分布</span>
+            <span 
+              className="text-xs px-2 py-1 rounded-full"
+              style={{ 
+                background: 'rgba(184, 134, 11, 0.1)',
+                color: '#8a6508'
+              }}
+            >
+              {chart.dayMasterStrength}
+            </span>
+          </div>
           <div className="space-y-3">
             {Object.entries(fiveElements).map(([element, count]) => (
               <div key={element} className="flex items-center gap-3">
-                <span className="w-6 text-center">{elementEmojis[element]}</span>
-                <span className={`w-8 ${elementColors[element]}`}>{element}</span>
-                <div className="flex-1 h-2 bg-[#1a1a2e] rounded-full overflow-hidden">
+                <span className="w-6 text-center text-lg">{elementEmojis[element]}</span>
+                <span 
+                  className="w-6 font-medium text-sm"
+                  style={{ color: elementColors[element] }}
+                >
+                  {element}
+                </span>
+                <div 
+                  className="flex-1 h-2 rounded-full overflow-hidden"
+                  style={{ background: 'rgba(184, 134, 11, 0.1)' }}
+                >
                   <div 
-                    className={`h-full ${elementColors[element].replace('text-', 'bg-')}`}
-                    style={{ width: `${(count / maxCount) * 100}%`, transition: 'width 0.5s ease-out' }}
+                    className="h-full rounded-full"
+                    style={{ 
+                      width: `${(count / maxCount) * 100}%`,
+                      background: elementColors[element],
+                      transition: 'width 0.5s ease-out'
+                    }}
                   />
                 </div>
-                <span className="w-6 text-right text-sm text-[#a89f8a]">{count}</span>
+                <span className="w-6 text-right text-sm" style={{ color: '#a89f8a' }}>{count}</span>
               </div>
             ))}
           </div>
           <div className="mt-4 text-center">
-            <span className="text-sm text-[#a89f8a]">命局强弱：</span>
+            <span className="text-sm" style={{ color: '#7a6f5d' }}>命局强弱：</span>
             <span className={`text-sm font-medium ${
-              chart.dayMasterStrength === '强' ? 'text-green-500' : 
-              chart.dayMasterStrength === '弱' ? 'text-red-500' : 'text-yellow-500'
+              chart.dayMasterStrength === '强' ? 'text-[#5d7a64]' : 
+              chart.dayMasterStrength === '弱' ? 'text-[#c41e3a]' : 'text-[#b8860b]'
             }`}>
               {chart.dayMasterStrength}
             </span>
@@ -138,33 +209,56 @@ export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }:
         </div>
 
         {/* 性格分析 */}
-        <div className="glass-mystic rounded-2xl p-6 animate-fade-in-up delay-200">
+        <div 
+          className="rounded-2xl p-6 animate-fade-in-up"
+          style={{ animationDelay: '0.2s' }}
+        >
           <div className="flex items-center gap-2 mb-4">
             <span className="text-xl">🧘</span>
-            <span className="text-sm text-[#a89f8a]">性格特点</span>
+            <span className="text-sm" style={{ color: '#7a6f5d' }}>性格特点</span>
           </div>
-          <p className="text-[#e8e0d0] leading-relaxed">
+          <p className="leading-relaxed" style={{ color: '#3d3429' }}>
             {analysis.personality}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {analysis.strengths.map((strength, i) => (
-              <span key={i} className="px-3 py-1 bg-[#d4af37]/10 text-[#d4af37] rounded-full text-xs">
-                {strength}
-              </span>
-            ))}
-          </div>
+          {analysis.strengths.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {analysis.strengths.map((strength, i) => (
+                <span 
+                  key={i} 
+                  className="px-3 py-1 rounded-full text-xs"
+                  style={{ 
+                    background: 'rgba(184, 134, 11, 0.1)',
+                    color: '#8a6508'
+                  }}
+                >
+                  {strength}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* 神煞 */}
         {chart.shenshas.length > 0 && (
-          <div className="glass-mystic rounded-2xl p-6 animate-fade-in-up delay-300">
+          <div 
+            className="rounded-2xl p-6 animate-fade-in-up"
+            style={{ animationDelay: '0.25s' }}
+          >
             <div className="flex items-center gap-2 mb-4">
               <span className="text-xl">✨</span>
-              <span className="text-sm text-[#a89f8a]">命带神煞</span>
+              <span className="text-sm" style={{ color: '#7a6f5d' }}>命带神煞</span>
             </div>
             <div className="flex flex-wrap gap-3">
               {chart.shenshas.map((shensha, i) => (
-                <span key={i} className="px-4 py-2 bg-[#c41e3a]/10 text-[#c41e3a] rounded-lg text-sm border border-[#c41e3a]/20">
+                <span 
+                  key={i} 
+                  className="px-4 py-2 rounded-lg text-sm"
+                  style={{ 
+                    background: 'rgba(155, 35, 53, 0.08)',
+                    color: '#9b2335',
+                    border: '1px solid rgba(155, 35, 53, 0.15)'
+                  }}
+                >
                   {shensha}
                 </span>
               ))}
@@ -172,104 +266,102 @@ export function ChartDisplay({ chart, analysis, onBack, onShare, onUnlockFull }:
           </div>
         )}
 
+        {/* AI命理师入口 */}
+        <Link 
+          href="/ai"
+          className="block rounded-2xl p-5 transition-all hover:scale-[1.01]"
+          style={{ 
+            background: 'rgba(255, 255, 255, 0.9)',
+            border: '1px solid rgba(184, 134, 11, 0.2)',
+            boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)'
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div 
+                className="w-14 h-14 rounded-full flex items-center justify-center text-2xl"
+                style={{ background: 'linear-gradient(135deg, #9b2335 0%, #c41e3a 100%)' }}
+              >
+                🔮
+              </div>
+              <div>
+                <h3 className="font-medium" style={{ color: '#3d3429' }}>向AI命理师提问</h3>
+                <p className="text-sm" style={{ color: '#7a6f5d' }}>子平居士为你深度解读</p>
+              </div>
+            </div>
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#b8860b">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </Link>
+
         {/* 付费解锁区 */}
         {!showFullAnalysis && (
-          <div className="glass-mystic rounded-2xl p-6 border border-[#d4af37]/20 animate-fade-in-up delay-300">
-            <div className="text-center">
-              <div className="text-2xl mb-2">🔮</div>
-              <h3 className="text-lg font-medium text-[#d4af37] mb-2">深入解读</h3>
-              <p className="text-sm text-[#a89f8a] mb-4">
-                解锁完整命盘分析，包含事业、情感、财富、大运详解
-              </p>
-              <button 
-                onClick={onUnlockFull}
-                className="w-full cinnabar-glow text-white py-3 rounded-xl font-medium"
-              >
-                ¥29.9 解锁完整报告
-              </button>
-              <p className="text-xs text-[#a89f8a] mt-2">
-                银卡会员免费 · 立即开通
-              </p>
-            </div>
+          <div 
+            className="rounded-2xl p-6 text-center animate-fade-in-up"
+            style={{ 
+              background: 'rgba(255, 255, 255, 0.9)',
+              border: '1px solid rgba(184, 134, 11, 0.2)',
+              boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)'
+            }}
+          >
+            <div className="text-2xl mb-2">🔮</div>
+            <h3 className="text-lg font-medium mb-2" style={{ color: '#9b2335' }}>深入解读</h3>
+            <p className="text-sm mb-4" style={{ color: '#7a6f5d' }}>
+              解锁完整命盘分析，包含事业、情感、财富、大运详解
+            </p>
+            <button 
+              onClick={() => {
+                if (onUnlockFull) {
+                  onUnlockFull();
+                } else {
+                  setShowFullAnalysis(true);
+                }
+              }}
+              className="w-full cinnabar-glow text-white py-3 rounded-xl font-medium"
+            >
+              ¥29.9 解锁完整报告
+            </button>
+            <p className="text-xs mt-2" style={{ color: '#a89f8a' }}>
+              银卡会员免费 · 立即开通
+            </p>
           </div>
         )}
 
         {/* 完整分析（付费后） */}
         {showFullAnalysis && (
           <div className="space-y-4 animate-fade-in-up">
-            <div className="glass-mystic rounded-2xl p-6">
-              <h3 className="text-lg font-medium text-[#d4af37] mb-4">💼 事业篇</h3>
-              <p className="text-[#a89f8a] text-sm leading-relaxed">
-                你的事业宫坐{chart.monthBranch}，与日主关系密切...（此处为示例内容）
-              </p>
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#a89f8a]">适宜行业</span>
-                  <span className="text-[#e8e0d0]">教育、文化、金融</span>
+            {[
+              { icon: '💼', title: '事业篇', content: '你的事业宫坐辰土，与日主相扶...', tips: ['适宜行业：教育、文化、金融', '关键年份：2025、2028'] },
+              { icon: '💰', title: '财富篇', content: '财星为壬水落于时支，暗示财运...', tips: ['理财特点：宜稳不宜激进', '财富高峰：35-40岁'] },
+              { icon: '❤️', title: '情感篇', content: '配偶宫为辰，与日主比和...', tips: ['理想伴侣：木、火命人为佳', '桃花方位：正北、正东'] }
+            ].map((item, i) => (
+              <div 
+                key={i}
+                className="rounded-2xl p-6"
+              >
+                <h3 className="text-lg font-medium mb-3 flex items-center gap-2" style={{ color: '#9b2335' }}>
+                  <span>{item.icon}</span> {item.title}
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: '#7a6f5d' }}>{item.content}</p>
+                <div className="mt-3 space-y-2">
+                  {item.tips.map((tip, j) => (
+                    <div key={j} className="flex justify-between text-sm">
+                      <span style={{ color: '#a89f8a' }}>{tip.split('：')[0]}</span>
+                      <span style={{ color: '#5a4a3a' }}>{tip.split('：')[1]}</span>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#a89f8a]">关键年份</span>
-                  <span className="text-[#e8e0d0]">2025、2028、2032</span>
-                </div>
+                <p className="text-xs mt-3" style={{ color: '#a89f8a' }}>📖 出处：《渊海子平》</p>
               </div>
-              <p className="text-xs text-[#a89f8a] mt-3">📖 出处：《渊海子平·论正印》</p>
-            </div>
-
-            <div className="glass-mystic rounded-2xl p-6">
-              <h3 className="text-lg font-medium text-[#d4af37] mb-4">💰 财富篇</h3>
-              <p className="text-[#a89f8a] text-sm leading-relaxed">
-                财星为{chart.hourStem}落于时支，暗示财运...（此处为示例内容）
-              </p>
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#a89f8a]">财富高峰</span>
-                  <span className="text-[#e8e0d0]">35-40岁、50-55岁</span>
-                </div>
-              </div>
-              <p className="text-xs text-[#a89f8a] mt-3">📖 出处：《三命通会·论财》</p>
-            </div>
-
-            <div className="glass-mystic rounded-2xl p-6">
-              <h3 className="text-lg font-medium text-[#d4af37] mb-4">❤️ 情感篇</h3>
-              <p className="text-[#a89f8a] text-sm leading-relaxed">
-                配偶宫为{chart.dayBranch}，与日主{chart.dayMasterStrength}...（此处为示例内容）
-              </p>
-              <div className="mt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#a89f8a]">理想伴侣</span>
-                  <span className="text-[#e8e0d0]">木、火命人为佳</span>
-                </div>
-              </div>
-              <p className="text-xs text-[#a89f8a] mt-3">📖 出处：《滴天髓·配偶宫论》</p>
-            </div>
+            ))}
           </div>
         )}
-
-        {/* AI命理师入口 */}
-        <Link 
-          href="/ai"
-          className="block glass-mystic rounded-2xl p-6 border border-[#d4af37]/20 hover:border-[#d4af37]/40 transition-colors animate-fade-in-up delay-400"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#d4af37] to-[#c41e3a] flex items-center justify-center text-2xl">
-                🧙
-              </div>
-              <div>
-                <h3 className="font-medium text-[#d4af37]">向AI命理师提问</h3>
-                <p className="text-sm text-[#a89f8a]">子平居士为你深度解读</p>
-              </div>
-            </div>
-            <svg className="w-5 h-5 text-[#d4af37]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </div>
-        </Link>
       </main>
 
       {/* 底部提示 */}
       <div className="px-6 py-4 text-center">
-        <p className="text-xs text-[#a89f8a]">
+        <p className="text-xs" style={{ color: '#a89f8a' }}>
           ⚠️ 本测算仅供娱乐参考，不构成决策依据
         </p>
       </div>

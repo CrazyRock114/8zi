@@ -3,10 +3,10 @@
  * 使用 Deepseek 大模型
  */
 import { NextRequest } from 'next/server';
-import { getMasterList, getMaster, type MasterId } from '@/lib/ai-master';
+import { MASTERS, getMasterById, type Master } from '@/lib/ai-master';
 
 export async function GET() {
-  const masters = getMasterList();
+  const masters = MASTERS;
   return Response.json({ success: true, data: masters });
 }
 

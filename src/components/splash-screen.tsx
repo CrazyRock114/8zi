@@ -8,79 +8,154 @@ interface SplashScreenProps {
 
 export function SplashScreen({ onComplete }: SplashScreenProps) {
   const [fadeOut, setFadeOut] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    // 进度动画
+    const progressInterval = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(progressInterval);
+          return 100;
+        }
+        return prev + 2;
+      });
+    }, 40);
+
     const timer = setTimeout(() => {
       setFadeOut(true);
-      setTimeout(onComplete, 800);
-    }, 2500);
-    return () => clearTimeout(timer);
+      setTimeout(onComplete, 1000);
+    }, 2800);
+    
+    return () => {
+      clearTimeout(timer);
+      clearInterval(progressInterval);
+    };
   }, [onComplete]);
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[#0a0a0f] via-[#1a1a2e] to-[#0a0a0f] transition-opacity duration-800 ${fadeOut ? 'opacity-0' : 'opacity-100'}`}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center transition-opacity duration-1000 ${
+        fadeOut ? 'opacity-0' : 'opacity-100'
+      }`}
+      style={{
+        background: 'linear-gradient(135deg, #1a1612 0%, #2a2320 50%, #1a1612 100%)'
+      }}
     >
       {/* 装饰性光晕 */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#d4af37]/5 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-[#c41e3a]/5 rounded-full blur-3xl animate-pulse delay-1000" />
+        <div 
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-20"
+          style={{
+            background: 'radial-gradient(circle, rgba(184, 134, 11, 0.4) 0%, transparent 70%)'
+          }}
+        />
+        <div 
+          className="absolute bottom-1/4 left-1/4 w-[300px] h-[300px] rounded-full opacity-10"
+          style={{
+            background: 'radial-gradient(circle, rgba(155, 35, 53, 0.5) 0%, transparent 70%)'
+          }}
+        />
+        <div 
+          className="absolute top-1/4 right-1/4 w-[200px] h-[200px] rounded-full opacity-10"
+          style={{
+            background: 'radial-gradient(circle, rgba(184, 134, 11, 0.3) 0%, transparent 70%)'
+          }}
+        />
       </div>
 
       {/* 中央内容 */}
       <div className="relative z-10 text-center">
-        {/* 八卦符号 */}
+        {/* Logo */}
         <div className="mb-8 animate-float">
+          <img 
+            src="/logo1.png" 
+            alt="命遇Logo"
+            className="w-36 h-36 mx-auto object-contain"
+            style={{
+              filter: 'drop-shadow(0 4px 20px rgba(184, 134, 11, 0.4))'
+            }}
+            onError={(e) => {
+              // 如果图片加载失败，显示SVG备用
+              (e.target as HTMLImageElement).style.display = 'none';
+              (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+            }}
+          />
+          {/* SVG备用Logo */}
           <svg
-            className="w-32 h-32 mx-auto text-[#d4af37]"
+            className="hidden w-36 h-36 mx-auto"
             viewBox="0 0 100 100"
-            fill="currentColor"
+            fill="none"
+            style={{ filter: 'drop-shadow(0 4px 20px rgba(184, 134, 11, 0.4))' }}
           >
-            {/* 简化八卦符号 */}
-            <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M50 2 A48 48 0 0 1 98 50" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M98 50 A48 48 0 0 1 50 98" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M50 98 A48 48 0 0 1 2 50" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M2 50 A48 48 0 0 1 50 2" fill="none" stroke="currentColor" strokeWidth="2" />
-            {/* 阴阳鱼 */}
-            <circle cx="50" cy="50" r="20" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="50" cy="40" r="8" fill="currentColor" />
-            <circle cx="50" cy="60" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="50" cy="50" r="48" stroke="#b8860b" strokeWidth="2" fill="none"/>
+            <circle cx="50" cy="50" r="40" stroke="#b8860b" strokeWidth="1" fill="none" opacity="0.5"/>
+            {/* 八卦符号简化版 */}
+            <path d="M50 10 A40 40 0 0 1 90 50" stroke="#9b2335" strokeWidth="3" fill="none"/>
+            <path d="M90 50 A40 40 0 0 1 50 90" stroke="#b8860b" strokeWidth="3" fill="none"/>
+            <path d="M50 90 A40 40 0 0 1 10 50" stroke="#9b2335" strokeWidth="3" fill="none"/>
+            <path d="M10 50 A40 40 0 0 1 50 10" stroke="#b8860b" strokeWidth="3" fill="none"/>
+            {/* 中心 */}
+            <circle cx="50" cy="50" r="15" stroke="#b8860b" strokeWidth="2" fill="none"/>
+            <circle cx="50" cy="42" r="5" fill="#b8860b"/>
+            <circle cx="50" cy="58" r="5" stroke="#b8860b" strokeWidth="2" fill="none"/>
           </svg>
         </div>
 
         {/* 品牌名称 */}
-        <h1 className="text-5xl font-bold text-[#d4af37] mb-3 tracking-[0.3em] animate-fade-in-up">
+        <h1 
+          className="text-5xl font-bold tracking-[0.3em] animate-fade-in-up mb-4"
+          style={{
+            background: 'linear-gradient(135deg, #d4a84b 0%, #f0d78c 50%, #b8860b 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            textShadow: '0 2px 20px rgba(212, 168, 75, 0.3)'
+          }}
+        >
           命 遇
         </h1>
         
         {/* 副标题 */}
-        <p className="text-lg text-[#a89f8a] mb-8 animate-fade-in-up delay-500">
-          探索命运的智慧
+        <p className="text-lg mb-10 animate-fade-in-up" style={{ animationDelay: '0.5s', color: 'rgba(168, 159, 138, 0.9)' }}>
+          探索命运的智慧，照见人生的方向
         </p>
 
-        {/* 加载动画 */}
-        <div className="flex justify-center gap-2">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="w-2 h-2 bg-[#d4af37] rounded-full animate-bounce"
-              style={{ animationDelay: `${i * 150}ms` }}
+        {/* 加载进度条 */}
+        <div className="w-64 mx-auto animate-fade-in-up" style={{ animationDelay: '1s' }}>
+          <div 
+            className="h-1 rounded-full overflow-hidden"
+            style={{ background: 'rgba(184, 134, 11, 0.2)' }}
+          >
+            <div 
+              className="h-full rounded-full transition-all duration-100"
+              style={{ 
+                width: `${progress}%`,
+                background: 'linear-gradient(90deg, #b8860b, #d4a84b, #b8860b)'
+              }}
             />
-          ))}
+          </div>
+          <p className="text-xs mt-3" style={{ color: 'rgba(168, 159, 138, 0.6)' }}>
+            命盘推演中...
+          </p>
         </div>
       </div>
 
-      {/* 底部装饰 */}
-      <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-4 text-[#d4af37]/30 text-xs tracking-widest">
+      {/* 底部装饰文字 */}
+      <div className="absolute bottom-10 left-0 right-0 flex justify-center gap-6 text-xs tracking-widest" style={{ color: 'rgba(184, 134, 11, 0.4)' }}>
         <span>天</span>
-        <span>·</span>
+        <span style={{ color: 'rgba(155, 35, 53, 0.5)' }}>·</span>
         <span>地</span>
-        <span>·</span>
+        <span style={{ color: 'rgba(155, 35, 53, 0.5)' }}>·</span>
         <span>人</span>
-        <span>·</span>
+        <span style={{ color: 'rgba(155, 35, 53, 0.5)' }}>·</span>
         <span>命</span>
       </div>
+
+      {/* 角落装饰 */}
+      <div className="absolute top-6 left-6 w-16 h-16 opacity-20" style={{ borderTop: '2px solid #b8860b', borderLeft: '2px solid #b8860b' }} />
+      <div className="absolute top-6 right-6 w-16 h-16 opacity-20" style={{ borderTop: '2px solid #b8860b', borderRight: '2px solid #b8860b' }} />
+      <div className="absolute bottom-6 left-6 w-16 h-16 opacity-20" style={{ borderBottom: '2px solid #b8860b', borderLeft: '2px solid #b8860b' }} />
+      <div className="absolute bottom-6 right-6 w-16 h-16 opacity-20" style={{ borderBottom: '2px solid #b8860b', borderRight: '2px solid #b8860b' }} />
     </div>
   );
 }

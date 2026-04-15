@@ -1,83 +1,87 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* 中国风主题配置 */
+/* 中国风主题配置 - 温暖版 */
 @custom-variant dark (&:is(.dark *));
 
-/* 中国风配色方案 */
+/* 中国风配色方案 - 温暖典雅风格 */
 :root {
-  /* 主色调 - 玄黑与朱砂 */
-  --xuan-black: #0a0a0f;
-  --cinnabar: #c41e3a;
-  --gold: #d4af37;
-  --gold-light: #f0d78c;
+  /* 主色调 - 古典中国风 */
+  --cinnabar: #9b2335;           /* 朱砂红 - 经典中国色 */
+  --cinnabar-light: #c41e3a;     /* 朱砂亮色 */
+  --gold: #b8860b;               /* 暗金色 - 古铜质感 */
+  --gold-light: #d4a84b;         /* 亮金色 */
+  --gold-pale: #f0d78c;          /* 淡金色 */
   
-  /* 背景色 - 宣纸质感 */
-  --paper: #f5f0e6;
-  --paper-dark: #e8e0d0;
+  /* 背景色 - 温暖典雅 */
+  --paper: #faf6f0;              /* 宣纸白 - 温暖底色 */
+  --paper-dark: #f5ede3;         /* 淡宣纸色 */
+  --parchment: #f8f4eb;          /* 羊皮纸色 */
   
   /* 深色背景 */
-  --background: var(--xuan-black);
-  --foreground: #e8e0d0;
+  --background: #1a1612;         /* 深褐黑色 - 温暖不压抑 */
+  --background-light: #2a2320;   /* 浅褐黑色 */
+  --foreground: #3d3429;         /* 深褐色文字 */
+  
+  /* 浅色模式 */
+  --light-bg: #faf6f0;
+  --light-fg: #3d3429;
   
   /* 卡片和界面 */
-  --card: rgba(20, 20, 30, 0.8);
-  --card-foreground: #e8e0d0;
-  --popover: rgba(15, 15, 25, 0.95);
-  --popover-foreground: #e8e0d0;
+  --card: rgba(250, 246, 240, 0.95);
+  --card-foreground: #3d3429;
+  --popover: rgba(255, 252, 245, 0.98);
+  --popover-foreground: #3d3429;
   
   /* 主色 - 朱砂红 */
   --primary: var(--cinnabar);
   --primary-foreground: #fff;
   
-  /* 次要色 - 玄墨 */
-  --secondary: #1a1a2e;
-  --secondary-foreground: #d4af37;
+  /* 次要色 */
+  --secondary: #e8e0d4;
+  --secondary-foreground: var(--gold);
   
   /* 强调色 - 金色 */
   --accent: var(--gold);
-  --accent-foreground: var(--xuan-black);
+  --accent-foreground: #fff;
   
   /* 功能色 */
-  --muted: rgba(212, 175, 55, 0.1);
-  --muted-foreground: #a89f8a;
+  --muted: rgba(184, 134, 11, 0.08);
+  --muted-foreground: #7a6f5d;
   --destructive: #8b0000;
   
   /* 边框与控件 */
-  --border: rgba(212, 175, 55, 0.2);
-  --input: rgba(212, 175, 55, 0.15);
+  --border: rgba(184, 134, 11, 0.15);
+  --input: rgba(184, 134, 11, 0.1);
   --ring: var(--gold);
   
   /* 图表色 */
   --chart-1: var(--cinnabar);
   --chart-2: var(--gold);
-  --chart-3: #4a7c59;
-  --chart-4: #5d4e6d;
-  --chart-5: #2c5f7c;
+  --chart-3: #5d7a64;
+  --chart-4: #6b5b7a;
+  --chart-5: #5a7a8a;
   
-  /* 圆角 - 柔和 */
-  --radius: 0.75rem;
+  /* 圆角 */
+  --radius: 0.875rem;
+  
+  /* 文字高亮 */
+  --text-highlight: rgba(184, 134, 11, 0.15);
 }
 
+/* 暗色模式 */
 .dark {
-  --background: var(--xuan-black);
-  --foreground: #e8e0d0;
-  --card: rgba(20, 20, 30, 0.9);
-  --card-foreground: #e8e0d0;
-  --popover: rgba(10, 10, 15, 0.95);
-  --popover-foreground: #e8e0d0;
-}
-
-/* 轻量模式 */
-.light {
-  --background: var(--paper);
-  --foreground: #1a1a2e;
-  --card: rgba(255, 255, 255, 0.9);
-  --card-foreground: #1a1a2e;
-  --popover: rgba(255, 255, 255, 0.95);
-  --popover-foreground: #1a1a2e;
-  --border: rgba(26, 26, 46, 0.15);
-  --muted-foreground: #6b6b6b;
+  --background: #1a1612;
+  --foreground: #f5ede3;
+  --card: rgba(42, 35, 32, 0.95);
+  --card-foreground: #f5ede3;
+  --popover: rgba(26, 22, 18, 0.98);
+  --popover-foreground: #f5ede3;
+  --secondary: #2a2320;
+  --secondary-foreground: var(--gold-light);
+  --muted-foreground: #a89f8a;
+  --border: rgba(184, 134, 11, 0.25);
+  --input: rgba(184, 134, 11, 0.2);
 }
 
 @theme inline {
@@ -135,43 +139,119 @@ body {
   font-family: var(--font-sans);
 }
 
-/* 中国风装饰样式 */
-.decorative-pattern {
+/* 背景纹理 - 中国传统宣纸 */
+.paper-texture {
+  background-color: var(--paper);
   background-image: 
-    radial-gradient(circle at 25% 25%, rgba(212, 175, 55, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(196, 30, 58, 0.03) 0%, transparent 50%);
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-blend-mode: soft-light;
+  background-size: 200px 200px;
 }
 
-/* 金色边框装饰 */
+/* 深色背景纹理 */
+.dark-bg-texture {
+  background-color: var(--background);
+  background-image: 
+    radial-gradient(ellipse at 20% 20%, rgba(184, 134, 11, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(155, 35, 53, 0.05) 0%, transparent 50%);
+}
+
+/* 装饰性云纹背景 */
+.cloud-pattern {
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(184, 134, 11, 0.06) 0%, transparent 30%),
+    radial-gradient(circle at 90% 80%, rgba(155, 35, 53, 0.04) 0%, transparent 25%),
+    radial-gradient(circle at 50% 50%, rgba(184, 134, 11, 0.02) 0%, transparent 40%);
+}
+
+/* 金色渐变边框 */
 .golden-border {
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(184, 134, 11, 0.3);
+  box-shadow: 
+    0 0 20px rgba(184, 134, 11, 0.08),
+    inset 0 0 30px rgba(184, 134, 11, 0.02);
 }
 
 /* 朱砂按钮效果 */
 .cinnabar-glow {
-  background: linear-gradient(135deg, var(--cinnabar) 0%, #a01830 100%);
-  box-shadow: 0 4px 15px rgba(196, 30, 58, 0.4);
+  background: linear-gradient(135deg, var(--cinnabar) 0%, #7a1a28 100%);
+  box-shadow: 
+    0 4px 15px rgba(155, 35, 53, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
 }
 
 .cinnabar-glow:hover {
-  box-shadow: 0 6px 25px rgba(196, 30, 58, 0.6);
-  transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--cinnabar-light) 0%, var(--cinnabar) 100%);
+  box-shadow: 
+    0 6px 25px rgba(155, 35, 53, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
 }
 
-/* 玻璃拟态效果 */
-.glass-mystic {
-  background: rgba(10, 10, 15, 0.7);
+/* 金色按钮 */
+.gold-button {
+  background: linear-gradient(135deg, var(--gold) 0%, #8a6508 100%);
+  box-shadow: 
+    0 4px 15px rgba(184, 134, 11, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.gold-button:hover {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+  box-shadow: 
+    0 6px 25px rgba(184, 134, 11, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/* 玻璃卡片效果 */
+.glass-card {
+  background: rgba(250, 246, 240, 0.8);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(184, 134, 11, 0.12);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 
-/* 宣纸纹理背景 */
-.paper-texture {
-  background-color: var(--paper);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  background-blend-mode: soft-light;
+.dark .glass-card {
+  background: rgba(42, 35, 32, 0.85);
+  border: 1px solid rgba(184, 134, 11, 0.2);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(184, 134, 11, 0.05);
+}
+
+/* 中国风卡片 */
+.chinese-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.chinese-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--cinnabar), var(--gold));
+  opacity: 0.6;
+}
+
+/* 文字高亮效果 */
+.text-highlight {
+  background: linear-gradient(120deg, var(--text-highlight) 0%, var(--text-highlight) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 40%;
+  background-position: 0 90%;
 }
 
 /* 滚动条样式 */
@@ -181,16 +261,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(10, 10, 15, 0.3);
+  background: rgba(184, 134, 11, 0.05);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.3);
+  background: rgba(184, 134, 11, 0.25);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.5);
+  background: rgba(184, 134, 11, 0.4);
 }
 
 /* 动画效果 */
@@ -219,7 +299,16 @@ body {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(184, 134, 11, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(184, 134, 11, 0.3);
   }
 }
 
@@ -231,7 +320,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(212, 175, 55, 0.3) 50%,
+    rgba(184, 134, 11, 0.3) 50%,
     transparent 100%
   );
   background-size: 200% 100%;
@@ -240,6 +329,10 @@ body {
 
 .animate-float {
   animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
 }
 
 /* 打字机效果 */
@@ -257,4 +350,55 @@ body {
   white-space: nowrap;
   border-right: 2px solid var(--gold);
   animation: typewriter 3s steps(40) forwards, blink 0.75s step-end infinite;
+}
+
+/* 中国风分隔线 */
+.chinese-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--gold);
+  opacity: 0.5;
+}
+
+.chinese-divider::before,
+.chinese-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* Logo样式 */
+.app-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* 命理师头像 */
+.master-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  box-shadow: 0 4px 15px rgba(184, 134, 11, 0.2);
+  object-fit: cover;
+}
+
+/* 命盘样式 */
+.chart-disc {
+  background: radial-gradient(circle, var(--card) 0%, transparent 70%);
+  border: 2px solid rgba(184, 134, 11, 0.2);
+  border-radius: 50%;
+  position: relative;
+}
+
+.chart-disc::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(184, 134, 11, 0.15);
+  border-radius: 50%;
 }

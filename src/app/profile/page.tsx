@@ -99,6 +99,14 @@ export default function ProfilePage() {
   };
 
   const handleLogout = async () => {
+    // 演示模式下直接返回首页
+    if (!isSupabaseConfigured) {
+      setUser(null);
+      setCharts([]);
+      setRecentConsults([]);
+      router.push('/');
+      return;
+    }
     await getSupabaseClient().auth.signOut();
     router.push('/');
     router.refresh();

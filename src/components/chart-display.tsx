@@ -19,7 +19,6 @@ interface ChartDisplayProps {
 }
 
 export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayProps) {
-  const [showFullAnalysis, setShowFullAnalysis] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const [selectedShensha, setSelectedShensha] = useState<string | null>(null);
@@ -56,8 +55,8 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
     '木': '🌲',
     '火': '🔥',
     '土': '🏔️',
-    '金': '🥇',
-    '水': '🌊'
+    '金': '🪙',
+    '水': '💧'
   };
 
   const fiveElements = chart.fiveElements;
@@ -200,7 +199,7 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
           </div>
         </div>
 
-        {/* 五行分布 */}
+        {/* 五行分布 - 雷达图 */}
         <div 
           className="glass-card animate-fade-in-up"
           style={{ animationDelay: '0.1s' }}
@@ -211,29 +210,134 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
               {chart.dayMasterStrength}
             </span>
           </div>
-          <div className="space-y-3">
-            {Object.entries(fiveElements).map(([element, count]) => (
-              <div key={element} className="flex items-center gap-3">
-                <span className="w-6 text-center text-base">{elementEmojis[element]}</span>
-                <span 
-                  className="w-6 font-medium text-sm"
-                  style={{ color: elementColors[element] }}
-                >
-                  {element}
-                </span>
-                <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(212, 168, 75, 0.1)' }}>
-                  <div 
-                    className="h-full rounded-full"
-                    style={{ 
-                      width: `${(count / maxCount) * 100}%`,
-                      background: elementColors[element]
-                    }}
+          
+          {/* 雷达图 */}
+          <div className="flex items-center justify-center py-2">
+            {(() => {
+              const size = 160;
+              const center = size / 2;
+              const maxRadius = 55;
+              const labelRadius = 75;
+              const levels = 4;
+              const elements = ['木', '火', '土', '金', '水'];
+
+              const getPoint = (index: number, value: number) => {
+                const angle = (index * 72 - 90) * Math.PI / 180;
+                const radius = (value / 8) * maxRadius;
+                return {
+                  x: center + radius * Math.cos(angle),
+                  y: center + radius * Math.sin(angle),
+                };
+              };
+
+              const getLabelPoint = (index: number) => {
+                const angle = (index * 72 - 90) * Math.PI / 180;
+                return {
+                  x: center + labelRadius * Math.cos(angle),
+                  y: center + labelRadius * Math.sin(angle),
+                };
+              };
+
+              const gridLines = [];
+              for (let level = 1; level <= levels; level++) {
+                const points = [];
+                for (let i = 0; i < 5; i++) {
+                  const point = getPoint(i, level * 2);
+                  points.push(`${point.x},${point.y}`);
+                }
+                gridLines.push(
+                  <polygon
+                    key={`grid-${level}`}
+                    points={points.join(' ')}
+                    fill="none"
+                    stroke="rgba(212, 168, 75, 0.15)"
+                    strokeWidth="1"
                   />
-                </div>
-                <span className="w-5 text-right text-sm" style={{ color: '#8b8578' }}>{count}</span>
-              </div>
-            ))}
+                );
+              }
+
+              const axisLines = [];
+              for (let i = 0; i < 5; i++) {
+                const point = getPoint(i, 8);
+                axisLines.push(
+                  <line
+                    key={`axis-${i}`}
+                    x1={center}
+                    y1={center}
+                    x2={point.x}
+                    y2={point.y}
+                    stroke="rgba(212, 168, 75, 0.2)"
+                    strokeWidth="1"
+                  />
+                );
+              }
+
+              const dataPoints = elements.map((el, i) => {
+                const value = fiveElements[el] || 0;
+                return getPoint(i, value);
+              });
+              const dataPath = dataPoints.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ') + ' Z';
+
+              const dataPointElements = dataPoints.map((p, i) => (
+                <circle
+                  key={`point-${i}`}
+                  cx={p.x}
+                  cy={p.y}
+                  r="4"
+                  fill={elementColors[elements[i]]}
+                  stroke="white"
+                  strokeWidth="2"
+                />
+              ));
+
+              const labels = elements.map((el, i) => {
+                const point = getLabelPoint(i);
+                const value = fiveElements[el] || 0;
+                return (
+                  <g key={`label-${i}`}>
+                    <text
+                      x={point.x}
+                      y={point.y - 6}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fill={elementColors[el]}
+                      fontWeight="600"
+                    >
+                      {value}
+                    </text>
+                    <text
+                      x={point.x}
+                      y={point.y + 8}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fill="#8b8578"
+                    >
+                      {elementEmojis[el]}{el}
+                    </text>
+                  </g>
+                );
+              });
+
+              return (
+                <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+                  {gridLines}
+                  {axisLines}
+                  <path
+                    d={dataPath}
+                    fill="rgba(212, 168, 75, 0.2)"
+                    stroke="#d4a84b"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                  {dataPointElements}
+                  {labels}
+                </svg>
+              );
+            })()}
           </div>
+          <p className="text-xs text-center mt-2" style={{ color: '#8b8578' }}>
+            木 · 火 · 土 · 金 · 水
+          </p>
         </div>
 
         {/* 性格分析 */}
@@ -306,77 +410,88 @@ export function ChartDisplay({ chart, analysis, onBack, onShare }: ChartDisplayP
           </div>
         )}
 
-        {/* AI命理师入口 */}
-        <Link 
-          href="/ai"
-          className="block glass-card card-hover animate-fade-in-up"
-          style={{ animationDelay: '0.3s' }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div 
-                className="w-12 h-12 rounded-full flex items-center justify-center text-xl avatar-glow"
-                style={{ background: 'linear-gradient(135deg, #c41e3a 0%, #e85a6b 100%)' }}
-              >
-                💬
-              </div>
-              <div>
-                <h3 className="font-medium text-sm" style={{ color: '#2d2a26' }}>向AI命理师提问</h3>
-                <p className="text-xs mt-0.5" style={{ color: '#8b8578' }}>子平居士为你深度解读</p>
-              </div>
-            </div>
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#d4a84b">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
+        {/* AI命理师入口 - 优化选择 */}
+        <div className="glass-card animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="text-xl">💬</span>
+            <span className="text-sm font-medium" style={{ color: '#2d2a26' }}>AI命理师</span>
           </div>
-        </Link>
-
-        {/* 付费解锁区 */}
-        {!showFullAnalysis && (
-          <div className="glass-card text-center animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-            <div className="text-2xl mb-2">🔮</div>
-            <h3 className="text-base font-medium mb-2 gradient-text">深入解读</h3>
-            <p className="text-sm mb-4" style={{ color: '#8b8578' }}>
-              解锁完整命盘分析，包含事业、情感、财富、大运详解
-            </p>
-            <button 
-              onClick={() => setShowFullAnalysis(true)}
-              className="w-full cinnabar-glow text-white py-3 rounded-xl font-medium text-sm"
-            >
-              ¥29.9 解锁完整报告
-            </button>
-            <p className="text-xs mt-2" style={{ color: '#8b8578' }}>
-              银卡会员免费 · 立即开通
-            </p>
-          </div>
-        )}
-
-        {/* 完整分析 */}
-        {showFullAnalysis && (
-          <div className="space-y-4 animate-fade-in-up">
-            {[
-              { icon: '💼', title: '事业篇', color: 'tag-sky', content: '你的事业宫坐辰土，与日主相扶。在教育、文化领域有天赋展现。木火年份事业攀升明显，如2025年、2028年注意把握机遇。适宜从事教育培训、文字创作、金融投资等与火土相关的行业。', tips: ['适宜行业：教育、文化、金融', '关键年份：2025、2028'] },
-              { icon: '💰', title: '财富篇', color: 'tag-gold', content: '财星为壬水落于时支，暗示财运与晚年积累有关。偏财运势较好，可尝试稳健投资。土为财库，宜在本地发展，忌盲目向外扩张。35-40岁是财富快速增长期。', tips: ['理财特点：宜稳不宜激进', '财富高峰：35-40岁'] },
-              { icon: '❤️', title: '情感篇', color: 'tag-blush', content: '配偶宫为辰，与日主比和，感情稳定。木火旺相之年姻缘运佳。单身的你宜把握春夏之交，已婚者需注意沟通。理想伴侣为木、火命人，桃花方位在正北、正东方。', tips: ['理想伴侣：木、火命人为佳', '桃花方位：正北、正东'] }
-            ].map((item, i) => (
-              <div key={i} className="glass-card">
-                <h3 className="text-base font-medium mb-3 flex items-center gap-2" style={{ color: '#c41e3a' }}>
-                  <span>{item.icon}</span> {item.title}
-                </h3>
-                <p className="text-sm leading-relaxed" style={{ color: '#2d2a26', lineHeight: '1.8' }}>{item.content}</p>
-                <div className="mt-3 space-y-2">
-                  {item.tips.map((tip, j) => (
-                    <div key={j} className="flex justify-between text-sm">
-                      <span style={{ color: '#8b8578' }}>{tip.split('：')[0]}</span>
-                      <span style={{ color: '#2d2a26' }}>{tip.split('：')[1]}</span>
-                    </div>
-                  ))}
+          
+          {/* 免费命理师 */}
+          <Link 
+            href="/ai"
+            className="block p-3 rounded-xl transition-all mb-2"
+            style={{ background: 'rgba(196, 30, 58, 0.06)' }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg" style={{ background: 'rgba(196, 30, 58, 0.1)' }}>
+                👤
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium" style={{ color: '#2d2a26' }}>子平居士</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(139, 133, 120, 0.1)', color: '#8b8578' }}>免费</span>
                 </div>
-                <p className="text-xs mt-3" style={{ color: '#8b8578' }}>📖 出处：《渊海子平》</p>
+                <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>格局判断、用神取用</div>
               </div>
-            ))}
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#8b8578">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </Link>
+
+          {/* 银卡命理师 */}
+          <div className="grid grid-cols-2 gap-2 mb-2">
+            <Link 
+              href="/ai"
+              className="block p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(212, 168, 75, 0.08)' }}
+            >
+              <div className="text-xl mb-1">🧙</div>
+              <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>灵犀真人</div>
+              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>日常咨询</div>
+              <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(113, 128, 150, 0.1)', color: '#718096' }}>银卡</span>
+            </Link>
+            <Link 
+              href="/ai"
+              className="block p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(212, 168, 75, 0.08)' }}
+            >
+              <div className="text-xl mb-1">🧝‍♀️</div>
+              <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>玉兮仙子</div>
+              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>姻缘测算</div>
+              <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(113, 128, 150, 0.1)', color: '#718096' }}>银卡</span>
+            </Link>
           </div>
-        )}
+
+          {/* 高级会员 */}
+          <div className="grid grid-cols-2 gap-2">
+            <Link 
+              href="/ai"
+              className="block p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(196, 30, 58, 0.06)' }}
+            >
+              <div className="text-xl mb-1">🧝</div>
+              <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>玄机散人</div>
+              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>事业决策</div>
+              <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(212, 168, 75, 0.15)', color: '#b8860b' }}>金卡</span>
+            </Link>
+            <Link 
+              href="/ai"
+              className="block p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(196, 30, 58, 0.06)' }}
+            >
+              <div className="text-xl mb-1">✨</div>
+              <div className="text-sm font-medium" style={{ color: '#2d2a26' }}>星辰圣女</div>
+              <div className="text-xs mt-0.5" style={{ color: '#8b8578' }}>命运启示</div>
+              <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(196, 30, 58, 0.15)', color: '#c41e3a' }}>SVIP</span>
+            </Link>
+          </div>
+
+          <p className="text-xs text-center mt-3" style={{ color: '#8b8578' }}>
+            点击选择命理师，开始深度解读
+          </p>
+        </div>
       </main>
 
       {/* 底部下滑提示浮标 - 滚动到底或向上滚动时隐藏 */}

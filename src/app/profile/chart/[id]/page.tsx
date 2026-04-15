@@ -26,8 +26,8 @@ const elementEmoji: Record<string, string> = {
   '木': '🌲',
   '火': '🔥',
   '土': '🏔️',
-  '金': '🥇',
-  '水': '🌊',
+  '金': '🪙',
+  '水': '💧',
 };
 
 // 五行颜色配置
@@ -403,36 +403,93 @@ export default function ChartDetailPage() {
         </div>
       )}
 
-      {/* AI解读引导 */}
+      {/* AI解读引导 - 命理师选择 */}
       <div className="min-section">
         <div className="text-center mb-4">
-          <h2 className="text-base font-medium mb-1" style={{ color: '#3d3429' }}>深入解读命运</h2>
-          <p className="text-sm" style={{ color: '#7a6f5d' }}>让AI命理师为你指点迷津</p>
+          <h2 className="text-base font-medium mb-1" style={{ color: '#3d3429' }}>选择命理师深入解读</h2>
+          <p className="text-sm" style={{ color: '#7a6f5d' }}>让专业的AI命理师为你指点迷津</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Link 
-            href={`/ai?chartId=${chart.id}&master=ziping`}
-            className="p-4 rounded-xl text-center transition-all"
-            style={{ background: 'rgba(155, 35, 53, 0.04)' }}
-          >
-            <div className="text-2xl mb-2">👤</div>
-            <div className="text-sm font-medium mb-1" style={{ color: '#3d3429' }}>子平居士</div>
-            <div className="text-xs" style={{ color: '#7a6f5d' }}>免费 · 格局判断</div>
-          </Link>
-          <Link 
-            href={`/ai?chartId=${chart.id}&master=lingxi`}
-            className="p-4 rounded-xl text-center transition-all"
-            style={{ background: 'rgba(184, 134, 11, 0.04)' }}
-          >
-            <div className="text-2xl mb-2">🧙</div>
-            <div className="text-sm font-medium mb-1" style={{ color: '#3d3429' }}>灵犀真人</div>
-            <div className="text-xs" style={{ color: '#7a6f5d' }}>银卡 · 情感事业</div>
-          </Link>
+        {/* 免费命理师 */}
+        <div className="mb-3">
+          <div className="text-xs mb-2" style={{ color: '#7a6f5d' }}>免费体验</div>
+          <div className="grid grid-cols-1 gap-2">
+            <Link 
+              href={`/ai?chartId=${chart.id}&master=ziping`}
+              className="p-4 rounded-xl transition-all flex items-center gap-3"
+              style={{ background: 'rgba(155, 35, 53, 0.06)' }}
+            >
+              <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg" style={{ background: 'rgba(155, 35, 53, 0.1)' }}>
+                👤
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium" style={{ color: '#3d3429' }}>子平居士</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(122, 111, 93, 0.1)', color: '#7a6f5d' }}>免费</span>
+                </div>
+                <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>格局判断、用神取用、命局分析</div>
+              </div>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="#7a6f5d">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </Link>
+          </div>
+        </div>
+
+        {/* 银卡命理师 */}
+        <div className="mb-3">
+          <div className="text-xs mb-2" style={{ color: '#7a6f5d' }}>银卡会员</div>
+          <div className="grid grid-cols-2 gap-2">
+            <Link 
+              href={`/ai?chartId=${chart.id}&master=lingxi`}
+              className="p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(184, 134, 11, 0.06)' }}
+            >
+              <div className="text-xl mb-1">🧙</div>
+              <div className="text-sm font-medium" style={{ color: '#3d3429' }}>灵犀真人</div>
+              <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>日常咨询、情感分析</div>
+            </Link>
+            <Link 
+              href={`/ai?chartId=${chart.id}&master=yuxi`}
+              className="p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(184, 134, 11, 0.06)' }}
+            >
+              <div className="text-xl mb-1">🧝‍♀️</div>
+              <div className="text-sm font-medium" style={{ color: '#3d3429' }}>玉兮仙子</div>
+              <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>姻缘测算、桃花运势</div>
+            </Link>
+          </div>
+        </div>
+
+        {/* 金卡/SVIP命理师 */}
+        <div>
+          <div className="text-xs mb-2" style={{ color: '#7a6f5d' }}>高级会员</div>
+          <div className="grid grid-cols-2 gap-2">
+            <Link 
+              href={`/ai?chartId=${chart.id}&master=xuanji`}
+              className="p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(155, 35, 53, 0.06)' }}
+            >
+              <div className="text-xl mb-1">🧝</div>
+              <div className="text-sm font-medium" style={{ color: '#3d3429' }}>玄机散人</div>
+              <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>事业决策</div>
+              <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(184, 134, 11, 0.15)', color: '#b8860b' }}>金卡</span>
+            </Link>
+            <Link 
+              href={`/ai?chartId=${chart.id}&master=xingchen`}
+              className="p-3 rounded-xl transition-all text-center"
+              style={{ background: 'rgba(155, 35, 53, 0.06)' }}
+            >
+              <div className="text-xl mb-1">✨</div>
+              <div className="text-sm font-medium" style={{ color: '#3d3429' }}>星辰圣女</div>
+              <div className="text-xs mt-0.5" style={{ color: '#7a6f5d' }}>命运启示</div>
+              <span className="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" style={{ background: 'rgba(155, 35, 53, 0.15)', color: '#9f1239' }}>SVIP</span>
+            </Link>
+          </div>
         </div>
 
         <p className="text-xs text-center mt-4" style={{ color: '#a89f8a' }}>
-          点击上方命理师，开启专属解读之旅
+          点击命理师即可开始深度解读对话
         </p>
       </div>
 

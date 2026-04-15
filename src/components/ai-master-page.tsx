@@ -118,7 +118,6 @@ export function AIMasterPage({ onBack, chartData, preSelectedMaster }: AIMasterP
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'deepseek-chat',
           masterId: selectedMaster.id,
           messages: messages.map(m => ({ role: m.role, content: m.content })).concat([{ role: 'user', content: currentInput }]),
           chartData: chartData,

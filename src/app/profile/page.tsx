@@ -273,16 +273,16 @@ export default function ProfilePage() {
           <div className="space-y-4">
             {/* 快捷入口 */}
             <div className="grid grid-cols-2 gap-3">
-              <Link href="/profile/charts" className="glass-card p-4 text-center card-hover">
+              <button onClick={() => setActiveTab('charts')} className="glass-card p-4 text-center card-hover">
                 <div className="text-2xl mb-2">📜</div>
                 <div className="text-sm" style={{ color: '#3d3429' }}>我的命盘</div>
                 <div className="text-xs" style={{ color: '#7a6f5d' }}>{charts.length}个</div>
-              </Link>
-              <Link href="/profile/history" className="glass-card p-4 text-center card-hover">
+              </button>
+              <button onClick={() => setActiveTab('history')} className="glass-card p-4 text-center card-hover">
                 <div className="text-2xl mb-2">💬</div>
                 <div className="text-sm" style={{ color: '#3d3429' }}>咨询记录</div>
                 <div className="text-xs" style={{ color: '#7a6f5d' }}>{recentConsults.length}条</div>
-              </Link>
+              </button>
             </div>
 
             {/* 最近命盘 */}
@@ -290,7 +290,7 @@ export default function ProfilePage() {
               <div className="glass-card">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium" style={{ color: '#3d3429' }}>最近命盘</span>
-                  <Link href="/profile/charts" className="text-xs" style={{ color: '#9f1239' }}>查看全部</Link>
+                  <button onClick={() => setActiveTab('charts')} className="text-xs" style={{ color: '#9f1239' }}>查看全部</button>
                 </div>
                 {charts.slice(0, 3).map((chart) => (
                   <div key={chart.id} className="py-2" style={{ borderBottom: '1px solid rgba(184, 134, 11, 0.08)' }}>
@@ -308,7 +308,7 @@ export default function ProfilePage() {
               <div className="glass-card">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium" style={{ color: '#3d3429' }}>最近咨询</span>
-                  <Link href="/profile/history" className="text-xs" style={{ color: '#9f1239' }}>查看全部</Link>
+                  <button onClick={() => setActiveTab('history')} className="text-xs" style={{ color: '#9f1239' }}>查看全部</button>
                 </div>
                 {recentConsults.slice(0, 3).map((record) => (
                   <div key={record.id} className="py-2" style={{ borderBottom: '1px solid rgba(184, 134, 11, 0.08)' }}>

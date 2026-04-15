@@ -12,6 +12,8 @@
 - **UI 组件**: shadcn/ui
 - **Styling**: Tailwind CSS 4
 - **AI**: Deepseek (支持流式对话)
+- **Database**: Supabase (用户管理、命盘存储)
+- **Auth**: Supabase Auth
 
 ## 目录结构
 
@@ -19,9 +21,10 @@
 src/
 ├── app/
 │   ├── page.tsx              # 首页（闪屏+主页面）
+│   ├── auth/page.tsx         # 登录/注册页
 │   ├── ai/page.tsx           # AI命理师对话页
-│   ├── academy/page.tsx      # 命理学院
-│   ├── profile/page.tsx      # 我的
+│   ├── academy/page.tsx      # 命理百科（科普知识）
+│   ├── profile/page.tsx       # 我的（用户中心）
 │   ├── api/
 │   │   ├── bazi/route.ts     # 八字排盘API
 │   │   └── ai/route.ts       # AI对话API
@@ -32,9 +35,14 @@ src/
 │   ├── birth-input-page.tsx   # 生辰录入
 │   ├── chart-display.tsx      # 命盘展示
 │   └── ai-master-page.tsx     # AI命理师对话
-└── lib/
-    ├── bazi.ts                # 八字排盘算法
-    └── ai-master.ts            # AI命理师定义
+├── lib/
+│   ├── bazi.ts                # 八字排盘算法
+│   ├── ai-master.ts            # AI命理师定义
+│   └── supabase.ts            # Supabase 客户端
+└── storage/
+    └── database/
+        └── shared/
+            └── schema.ts      # 数据库 Schema 定义
 ```
 
 ## 核心功能
@@ -71,20 +79,63 @@ src/
 - 温暖渐变背景
 - 玻璃拟态卡片
 - 流畅动画过渡
-- Logo品牌标识（AI生成）
 
-### 4. 命理学院
+### 4. 命理百科
 - 八字原理介绍
-- 课程体系（入门/基础/进阶/高级）
-- 命理知识文章
-- 学习进度追踪
+- 五行学说详解
+- 十神体系解读
+- 大运流年概念
+- 命遇专业性说明
 
 ### 5. 用户中心
-- 会员等级展示
-- 命盘收藏
-- 咨询记录
+- 会员等级展示（free/silver/gold/svip）
+- 命盘收藏管理
+- 咨询记录查看
 - 积分系统
-- 邀请好友
+- 登录/注册功能
+
+## 数据库表
+
+### user_profiles
+用户资料表，关联 auth.users
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | varchar | 主键，关联 auth.users.id |
+| email | varchar | 邮箱，唯一 |
+| name | varchar | 昵称 |
+| avatar_url | varchar | 头像URL |
+| member_level | varchar | 会员等级 |
+| points | integer | 积分余额 |
+| member_expire_at | timestamp | 会员过期时间 |
+
+### user_charts
+命盘表
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | serial | 主键 |
+| user_id | varchar | 用户ID |
+| name | varchar | 命盘名称 |
+| birth_date | varchar | 出生日期 |
+| birth_hour | integer | 出生时辰 |
+| gender | varchar | 性别 |
+| year_pillar ~ hour_branch | varchar | 四柱八字 |
+| five_elements | jsonb | 五行分布 |
+| ... | | 其他分析字段 |
+
+### consult_records
+咨询记录表
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | serial | 主键 |
+| user_id | varchar | 用户ID |
+| chart_id | integer | 关联命盘ID |
+| master_id | varchar | 命理师ID |
+| user_message | text | 用户提问 |
+| assistant_message | text | AI回复 |
+| created_at | timestamp | 创建时间 |
 
 ## 开发命令
 
@@ -92,12 +143,15 @@ src/
 pnpm dev      # 开发环境（端口5000）
 pnpm build    # 生产构建
 pnpm lint     # 代码检查
+pnpm ts-check # 类型检查
 ```
 
 ## 环境变量
 
 ```env
 DEEPSEEK_API_KEY=your_api_key  # Deepseek API密钥（可选，不提供则使用演示模式）
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url  # Supabase URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key  # Supabase Anon Key
 ```
 
 ## API 接口
@@ -121,23 +175,8 @@ Response:
       "yearPillar": "乙亥",
       "monthPillar": "乙未",
       "dayPillar": "己亥",
-      "hourPillar": "丁辰",
-      "yearStem": "乙",
-      "yearBranch": "亥",
-      "nayin": "山头火",
-      "fiveElements": { "木": 6, "火": 2, "土": 5, "金": 0, "水": 5 },
-      "tenGods": { "year": [], "month": [], "hour": [] },
-      "dayMasterStrength": "中和",
-      "hiddenStems": { ... },
-      "shenshas": ["驿马", "华盖"],
-      "mingGong": "甲戌"
-    },
-    "analysis": {
-      "personality": "你含蓄内敛...",
-      "strengths": [...],
-      "weaknesses": [...],
-      "suitableCareers": [...],
-      "advice": "..."
+      "hourPillar": "丁辰"
+      // ...
     }
   }
 }
@@ -149,15 +188,6 @@ Response:
 ### POST /api/ai
 AI命理师对话（流式SSE）
 
-```json
-Request:
-{
-  "model": "deepseek-chat",
-  "messages": [...],
-  "stream": true
-}
-```
-
 ## 八字算法说明
 
 核心算法位于 `src/lib/bazi.ts`，包含：
@@ -165,13 +195,12 @@ Request:
 - 天干地支定义与转换（十天干、十二地支）
 - 五虎遁（年干推月干）
 - 五鼠遁（时干推日干）
-- 十神关系映射（比肩、劫财、食神、伤官、正财、偏财、正官、七杀、正印、偏印）
+- 十神关系映射
 - 五行相生相克
 - 纳音五行查询
 - 藏干分析
 - 神煞判断（桃花、驿马、华盖等）
-- 命局强弱评估（日主旺衰）
-- 大运流年计算（简化版）
+- 命局强弱评估
 
 ## 会员体系
 

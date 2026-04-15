@@ -58,6 +58,8 @@ export const mockCharts = [
     day_pillar: '壬午',
     hour_pillar: '辛亥',
     birth_date: '1995-06-15',
+    birth_hour: 7,
+    gender: '男',
     is_default: true,
     created_at: new Date().toISOString(),
   }

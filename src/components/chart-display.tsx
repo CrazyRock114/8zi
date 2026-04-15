@@ -154,6 +154,14 @@ export function ChartDisplay({ chart, analysis, onBack }: ChartDisplayProps) {
             <div className="text-sm mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>
               {chart.nayin} · {chart.mingGong}宫
             </div>
+            {/* 出生信息 */}
+            {chart.birthDate && (
+              <div className="flex items-center justify-center gap-3 text-xs mt-2" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                <span>📅 {chart.birthDate}</span>
+                {chart.birthHour != null && <span>🕐 {chart.birthHour.toString().padStart(2, '0')}:00</span>}
+                {chart.gender && <span>⚧ {chart.gender}</span>}
+              </div>
+            )}
           </div>
 
           {/* 命盘图示 */}

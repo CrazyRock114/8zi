@@ -550,6 +550,9 @@ export interface BaziChart {
   hiddenStems: Record<string, string[]>;
   shenshas: string[];
   mingGong: string; // 命宫
+  birthDate: string; // 出生日期
+  birthHour: number; // 出生时辰
+  gender: string; // 性别
 }
 
 export function calculateBazi(
@@ -633,7 +636,10 @@ export function calculateBazi(
     dayMasterStrength,
     hiddenStems,
     shenshas,
-    mingGong
+    mingGong,
+    birthDate: `${birthDate.getFullYear()}-${String(birthDate.getMonth() + 1).padStart(2, '0')}-${String(birthDate.getDate()).padStart(2, '0')}`,
+    birthHour,
+    gender
   };
 }
 

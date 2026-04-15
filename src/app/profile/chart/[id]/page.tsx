@@ -17,7 +17,8 @@ interface UserChart {
   day_pillar: string;
   hour_pillar: string;
   birth_date: string;
-  gender?: string;
+  birth_hour: number;
+  gender: string;
   is_default: boolean;
   created_at: string;
 }
@@ -90,13 +91,13 @@ export default function ChartDetailPage() {
           .single();
         if (data) {
           setChart(data);
-          calculateBazi(data.birth_date, data.gender || '男');
+          calculateBazi(data.birth_date, data.birth_hour || 12, data.gender || '男');
         }
       } else {
         const mockChart = mockCharts.find(c => c.id === chartId);
         if (mockChart) {
           setChart(mockChart);
-          calculateBazi(mockChart.birth_date, '男');
+          calculateBazi(mockChart.birth_date, mockChart.birth_hour || 12, mockChart.gender || '男');
         }
       }
     } catch (err) {
@@ -106,14 +107,14 @@ export default function ChartDetailPage() {
     }
   };
 
-  const calculateBazi = async (birthDate: string, gender: string) => {
+  const calculateBazi = async (birthDate: string, birthHour: number, gender: string) => {
     try {
       const response = await fetch('/api/bazi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           birthDate,
-          birthHour: 12,
+          birthHour,
           gender,
         }),
       });
@@ -309,8 +310,8 @@ export default function ChartDetailPage() {
         {/* 出生信息 */}
         <div className="flex items-center justify-center gap-3 text-sm" style={{ color: '#7a6f5d' }}>
           <span>📅 {chart.birth_date}</span>
-          <span>🕐 {(chart as any).birth_hour?.toString().padStart(2, '0') || '12'}:00</span>
-          <span>⚧ {(chart as any).gender || '男'}</span>
+          <span>🕐 {chart.birth_hour?.toString().padStart(2, '0')}:00</span>
+          <span>⚧ {chart.gender}</span>
         </div>
       </div>
 

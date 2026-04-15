@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       chartData = mockChart;
     }
 
-    // 计算八字数据
+    // 计算八字数据（calculateBazi返回值已包含birthDate/birthHour/gender）
     const baziResult = calculateBazi(chartData.birth_date, chartData.birth_hour || 12, chartData.gender || '男');
 
     return NextResponse.json({ 
@@ -41,9 +41,6 @@ export async function GET(request: NextRequest) {
       data: {
         id: chartData.id,
         name: chartData.name,
-        birthDate: chartData.birth_date,
-        birthHour: chartData.birth_hour,
-        gender: chartData.gender,
         ...baziResult
       }
     });

@@ -220,7 +220,10 @@ function createDemoData(): SavedChartData {
       hour: ['壬', '甲']
     },
     shenshas: ['桃花', '驿马'],
-    mingGong: '丙子'
+    mingGong: '丙子',
+    birthDate: '1995-06-15',
+    birthHour: 7,
+    gender: '男'
   };
 
   const demoAnalysis: Analysis = {

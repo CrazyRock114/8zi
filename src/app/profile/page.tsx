@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseClient, isSupabaseConfigured, mockUser, mockCharts, mockConsults } from '@/lib/supabase';
 
 interface UserProfile {
   id: string;
@@ -48,11 +48,20 @@ export default function ProfilePage() {
 
   const checkUser = async () => {
     try {
-      const { data: { user: authUser } } = await supabase.auth.getUser();
+      // 如果 Supabase 未配置，使用演示模式
+      if (!isSupabaseConfigured) {
+        setUser(mockUser);
+        setCharts(mockCharts);
+        setRecentConsults(mockConsults);
+        setLoading(false);
+        return;
+      }
+
+      const { data: { user: authUser } } = await getSupabaseClient().auth.getUser();
       
       if (authUser) {
         // 获取用户 profile
-        const { data: profile } = await supabase
+        const { data: profile } = await getSupabaseClient()
           .from('user_profiles')
           .select('*')
           .eq('id', authUser.id)
@@ -62,7 +71,7 @@ export default function ProfilePage() {
           setUser(profile);
           
           // 获取用户命盘
-          const { data: chartsData } = await supabase
+          const { data: chartsData } = await getSupabaseClient()
             .from('user_charts')
             .select('id, name, year_pillar, month_pillar, day_pillar, hour_pillar, birth_date, is_default, created_at')
             .eq('user_id', authUser.id)
@@ -72,7 +81,7 @@ export default function ProfilePage() {
           if (chartsData) setCharts(chartsData);
           
           // 获取最近咨询
-          const { data: consultsData } = await supabase
+          const { data: consultsData } = await getSupabaseClient()
             .from('consult_records')
             .select('id, master_name, user_message, created_at')
             .eq('user_id', authUser.id)
@@ -90,7 +99,7 @@ export default function ProfilePage() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await getSupabaseClient().auth.signOut();
     router.push('/');
     router.refresh();
   };
@@ -233,7 +242,7 @@ export default function ProfilePage() {
           ].map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key as any)}
+              onClick={() => setActiveTab(tab.key as 'overview' | 'charts' | 'history')}
               className="flex-1 py-2.5 rounded-xl text-sm font-medium transition-all"
               style={{
                 background: activeTab === tab.key ? 'rgba(155, 35, 53, 0.08)' : 'rgba(255,255,255,0.6)',

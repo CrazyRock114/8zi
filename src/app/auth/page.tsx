@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 
 export default function AuthPage() {
   const router = useRouter();
@@ -21,10 +21,17 @@ export default function AuthPage() {
     setSuccess('');
     setLoading(true);
 
+    // 如果 Supabase 未配置，显示提示
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      setError('登录功能正在配置中，请稍后再试');
+      return;
+    }
+
     try {
       if (isLogin) {
         // 登录
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await getSupabaseClient().auth.signInWithPassword({
           email,
           password,
         });
@@ -36,7 +43,7 @@ export default function AuthPage() {
         router.refresh();
       } else {
         // 注册
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await getSupabaseClient().auth.signUp({
           email,
           password,
           options: {
@@ -50,7 +57,7 @@ export default function AuthPage() {
 
         if (data.user) {
           // 创建用户 profile
-          const { error: profileError } = await supabase
+          const { error: profileError } = await getSupabaseClient()
             .from('user_profiles')
             .insert({
               id: data.user.id,
@@ -66,8 +73,8 @@ export default function AuthPage() {
           setIsLogin(true);
         }
       }
-    } catch (err: any) {
-      setError(err.message || '操作失败，请重试');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : '操作失败，请重试');
     } finally {
       setLoading(false);
     }

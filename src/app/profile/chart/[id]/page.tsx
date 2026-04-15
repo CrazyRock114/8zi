@@ -293,7 +293,7 @@ export default function ChartDetailPage() {
 
       {/* 页面标题 */}
       <div className="px-4 -mt-10 mb-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-3">
           <Link href="/profile" className="p-2 rounded-xl" style={{ background: 'rgba(255,255,255,0.8)' }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="#5a4a3a">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -305,6 +305,12 @@ export default function ChartDetailPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
             </svg>
           </Link>
+        </div>
+        {/* 出生信息 */}
+        <div className="flex items-center justify-center gap-3 text-sm" style={{ color: '#7a6f5d' }}>
+          <span>📅 {chart.birth_date}</span>
+          <span>🕐 {(chart as any).birth_hour?.toString().padStart(2, '0') || '12'}:00</span>
+          <span>⚧ {(chart as any).gender || '男'}</span>
         </div>
       </div>
 

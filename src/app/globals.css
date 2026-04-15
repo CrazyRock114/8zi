@@ -11,8 +11,6 @@
   --color-lavender: #e8e0f0;
   --color-sky: #e0f0f8;
   --color-sage: #d8e8d8;
-  --radius-4xl: 2rem;
-  --radius-5xl: 2.5rem;
 }
 
 :root {
@@ -46,35 +44,45 @@ body {
   overflow-x: hidden;
 }
 
-/* 仙气渐变背景 */
-.mystical-bg {
-  background: 
-    radial-gradient(ellipse at 20% 20%, rgba(200, 180, 255, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(255, 200, 220, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(212, 168, 75, 0.08) 0%, transparent 70%),
-    linear-gradient(180deg, var(--paper) 0%, #f8f4f0 100%);
+/* 容器最大宽度 */
+.container-main {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .container-main {
+    max-width: 640px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-main {
+    max-width: 800px;
+  }
 }
 
 /* 玻璃拟态卡片 */
 .glass-card {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 168, 75, 0.15);
+  border: 1px solid rgba(212, 168, 75, 0.12);
   border-radius: 1.5rem;
   box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.05),
+    0 8px 32px rgba(0, 0, 0, 0.06),
     0 0 0 1px rgba(255, 255, 255, 0.5) inset;
 }
 
 .glass-card-dark {
-  background: rgba(45, 42, 38, 0.85);
+  background: rgba(45, 42, 38, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 168, 75, 0.2);
+  border: 1px solid rgba(212, 168, 75, 0.18);
   border-radius: 1.5rem;
   box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.2),
+    0 8px 32px rgba(0, 0, 0, 0.15),
     0 0 0 1px rgba(255, 255, 255, 0.05) inset;
 }
 
@@ -84,16 +92,20 @@ body {
   background-size: 200% 200%;
   animation: shimmer 3s ease infinite;
   box-shadow: 
-    0 4px 15px rgba(196, 30, 58, 0.3),
-    0 0 30px rgba(196, 30, 58, 0.1);
+    0 4px 15px rgba(196, 30, 58, 0.35),
+    0 0 30px rgba(196, 30, 58, 0.15);
   transition: all 0.3s ease;
 }
 
 .cinnabar-glow:hover {
   transform: translateY(-2px);
   box-shadow: 
-    0 6px 20px rgba(196, 30, 58, 0.4),
-    0 0 40px rgba(196, 30, 58, 0.2);
+    0 6px 20px rgba(196, 30, 58, 0.45),
+    0 0 40px rgba(196, 30, 58, 0.25);
+}
+
+.cinnabar-glow:active {
+  transform: translateY(0);
 }
 
 @keyframes shimmer {
@@ -107,36 +119,16 @@ body {
   animation: shimmer 3s ease infinite;
   color: white;
   box-shadow: 
-    0 4px 15px rgba(212, 168, 75, 0.3),
-    0 0 30px rgba(212, 168, 75, 0.1);
+    0 4px 15px rgba(212, 168, 75, 0.35),
+    0 0 30px rgba(212, 168, 75, 0.12);
   transition: all 0.3s ease;
 }
 
 .gold-button:hover {
   transform: translateY(-2px);
   box-shadow: 
-    0 6px 20px rgba(212, 168, 75, 0.4),
+    0 6px 20px rgba(212, 168, 75, 0.45),
     0 0 40px rgba(212, 168, 75, 0.2);
-}
-
-/* 仙气装饰光晕 */
-.aura-glow {
-  position: relative;
-}
-
-.aura-glow::before {
-  content: '';
-  position: absolute;
-  inset: -20px;
-  background: radial-gradient(circle, rgba(212, 168, 75, 0.2) 0%, transparent 70%);
-  filter: blur(20px);
-  z-index: -1;
-  animation: pulse-glow 4s ease-in-out infinite;
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.05); }
 }
 
 /* 浮动动画 */
@@ -189,46 +181,12 @@ body {
   animation: bounce-in 0.5s ease-out forwards;
 }
 
-/* 闪烁动画 */
-@keyframes sparkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-.sparkle {
-  animation: sparkle 2s ease-in-out infinite;
-}
-
 /* 渐变文字 */
 .gradient-text {
   background: linear-gradient(135deg, var(--cinnabar) 0%, var(--gold) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-}
-
-/* 仙气边框 */
-.mystical-border {
-  position: relative;
-}
-
-.mystical-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 2px;
-  background: linear-gradient(135deg, rgba(212, 168, 75, 0.3), rgba(196, 30, 58, 0.3), rgba(212, 168, 75, 0.3));
-  background-size: 200% 200%;
-  animation: shimmer 4s ease infinite;
-  border-radius: inherit;
-  -webkit-mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
 }
 
 /* 柔和阴影 */
@@ -240,34 +198,34 @@ body {
 
 /* 标签样式 */
 .tag-blush {
-  background: rgba(248, 232, 232, 0.8);
+  background: rgba(248, 232, 232, 0.9);
   color: #c41e3a;
 }
 
 .tag-lavender {
-  background: rgba(232, 224, 240, 0.8);
+  background: rgba(232, 224, 240, 0.9);
   color: #7b5aa6;
 }
 
 .tag-sky {
-  background: rgba(224, 240, 248, 0.8);
+  background: rgba(224, 240, 248, 0.9);
   color: #4a8ab0;
 }
 
 .tag-sage {
-  background: rgba(216, 232, 216, 0.8);
+  background: rgba(216, 232, 216, 0.9);
   color: #5a8a5a;
 }
 
 .tag-gold {
-  background: rgba(212, 168, 75, 0.15);
+  background: rgba(212, 168, 75, 0.12);
   color: #8a6508;
 }
 
 /* 输入框样式 */
 .input-mystical {
   background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(212, 168, 75, 0.2);
+  border: 1px solid rgba(212, 168, 75, 0.18);
   border-radius: 1rem;
   padding: 0.875rem 1rem;
   font-size: 1rem;
@@ -279,8 +237,8 @@ body {
 .input-mystical:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(212, 168, 75, 0.15);
-  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 3px rgba(212, 168, 75, 0.12);
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .input-mystical::placeholder {
@@ -296,7 +254,7 @@ body {
   transform: translateY(-4px);
   box-shadow: 
     0 12px 40px rgba(0, 0, 0, 0.1),
-    0 0 0 1px rgba(212, 168, 75, 0.2);
+    0 0 0 1px rgba(212, 168, 75, 0.15);
 }
 
 /* 头像光环 */
@@ -311,9 +269,14 @@ body {
   background: linear-gradient(135deg, var(--gold), var(--cinnabar));
   border-radius: 50%;
   z-index: -1;
-  opacity: 0.3;
+  opacity: 0.25;
   filter: blur(8px);
   animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.05); }
 }
 
 /* 进度条 */
@@ -340,12 +303,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 168, 75, 0.3);
+  background: rgba(212, 168, 75, 0.25);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 168, 75, 0.5);
+  background: rgba(212, 168, 75, 0.4);
 }
 
 /* 安全区适配 */
@@ -357,20 +320,9 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* 响应式 */
-@media (max-width: 640px) {
-  .glass-card {
-    border-radius: 1.25rem;
-  }
-  
-  .glass-card-dark {
-    border-radius: 1.25rem;
-  }
-}
-
 /* Logo样式 */
 .logo-glow {
-  filter: drop-shadow(0 0 20px rgba(212, 168, 75, 0.4));
+  filter: drop-shadow(0 0 15px rgba(212, 168, 75, 0.35));
 }
 
 /* 闪烁星星 */
@@ -398,7 +350,7 @@ body {
   height: 4px;
   background: var(--gold);
   border-radius: 50%;
-  opacity: 0.3;
+  opacity: 0.25;
   animation: float-particle 15s linear infinite;
 }
 
@@ -408,13 +360,95 @@ body {
     opacity: 0;
   }
   10% {
-    opacity: 0.3;
+    opacity: 0.25;
   }
   90% {
-    opacity: 0.3;
+    opacity: 0.25;
   }
   100% {
     transform: translateY(-100vh) rotate(720deg);
     opacity: 0;
+  }
+}
+
+/* 响应式字体大小 */
+.text-responsive {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .text-responsive {
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+}
+
+/* PC端布局优化 */
+@media (min-width: 768px) {
+  .pc-padded {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+  
+  .pc-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  
+  .pc-flex-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pc-padded {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+/* 按钮优化 - 更大间距 */
+.btn-primary {
+  padding: 1rem 2rem;
+  border-radius: 1rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  min-height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary {
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .btn-primary {
+    padding: 1.125rem 2.5rem;
+    font-size: 1.125rem;
+    min-height: 3.5rem;
+  }
+  
+  .btn-secondary {
+    padding: 1rem 2rem;
+    font-size: 1.0625rem;
+    min-height: 3.25rem;
   }
 }

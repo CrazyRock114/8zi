@@ -17,6 +17,7 @@ interface AIMasterPageProps {
     mingGong: string;
     nayin: string;
   };
+  preSelectedMaster?: string;
 }
 
 // 仙气风格头像映射
@@ -29,13 +30,14 @@ const masterImagesFantasy: Record<string, string> = {
   '天命大师': '/master-tianming-fantasy.jpeg'
 };
 
-export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
+export function AIMasterPage({ onBack, chartData, preSelectedMaster }: AIMasterPageProps) {
   const [selectedMaster, setSelectedMaster] = useState<Master | null>(null);
   const [messages, setMessages] = useState<Array<{role: 'user' | 'assistant'; content: string}>>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const hasAutoSelected = useRef(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -44,6 +46,17 @@ export function AIMasterPage({ onBack, chartData }: AIMasterPageProps) {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // 自动选择预选的命理师
+  useEffect(() => {
+    if (preSelectedMaster && !hasAutoSelected.current) {
+      const master = MASTERS.find(m => m.id === preSelectedMaster);
+      if (master) {
+        hasAutoSelected.current = true;
+        handleSelectMaster(master);
+      }
+    }
+  }, [preSelectedMaster]);
 
   const handleSelectMaster = (master: Master) => {
     setSelectedMaster(master);

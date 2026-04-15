@@ -23,6 +23,8 @@ interface UserChart {
   day_pillar: string;
   hour_pillar: string;
   birth_date: string;
+  birth_hour?: number;
+  gender?: string;
   is_default: boolean;
 }
 
@@ -311,7 +313,14 @@ export default function ProfilePage() {
                       <div className="text-xs mt-1" style={{ color: '#7a6f5d' }}>
                         {chart.year_pillar} · {chart.month_pillar} · {chart.day_pillar} · {chart.hour_pillar}
                       </div>
-                      <div className="text-xs mt-0.5" style={{ color: '#a89f8a' }}>{chart.birth_date}</div>
+                      <div className="flex items-center gap-3 mt-1">
+                        <span className="text-xs" style={{ color: '#a89f8a' }}>
+                          {chart.birth_date} {chart.birth_hour?.toString().padStart(2, '0')}:00
+                        </span>
+                        <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(184, 134, 11, 0.06)', color: '#7a6f5d' }}>
+                          {chart.gender || '男'}
+                        </span>
+                      </div>
                     </div>
                     <div className="flex gap-2">
                       <Link 

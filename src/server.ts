@@ -11,6 +11,8 @@ const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
 
 app.prepare().then(() => {
+  const upgradeHandler = app.getUpgradeHandler();
+
   const server = createServer(async (req, res) => {
     try {
       const parsedUrl = parse(req.url!, true);
@@ -21,6 +23,16 @@ app.prepare().then(() => {
       res.end('Internal server error');
     }
   });
+
+  // Forward WebSocket upgrade requests (e.g. Next.js HMR in dev) to Next,
+  // otherwise the dev-time HMR socket hangs and the preview can time out.
+  server.on('upgrade', (req, socket, head) => {
+    upgradeHandler(req, socket, head).catch(err => {
+      console.error('Error occurred handling upgrade', req.url, err);
+      socket.destroy();
+    });
+  });
+
   server.once('error', err => {
     console.error(err);
     process.exit(1);
